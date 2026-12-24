@@ -52,8 +52,8 @@ Revisit if: Not expected.
 
 ## D-007 · Store raw responses exactly as the source delivered them
 
-Date: 2026-12-23
-Decision: Extraction saves each API response unchanged (for FAA: the JSON body as received), with a `meta.json` next to it: retrieval time, URL and parameters, and a SHA-256 hash. For FAA, the source's own data date comes from the `EFF_DATE` column inside the data (D-005), not from `meta.json`. Validation and conversion to a table happen in the transform stage.
-Why: A bug in the transform can be fixed and rerun on the same file without calling the source again; the FAA layer changes every 28 days, so a new pull may return different data. JSON keeps details that a CSV loses, such as the difference between `null` and an empty string, and numbers as numbers. Extract only fetches and saves, so each stage can be tested on its own.
-Rejected: Converting the JSON to CSV during extraction. A second request for the layer's last edit date, for `meta.json` (dropped on 2026-12-24): it adds a request and code, and it records when the layer was published on ArcGIS (2026-11-28) rather than FAA's effective date (2026-11-26).
-Revisit if: A source returns responses too large to keep unchanged.
+Date: 2026-12-23 (revised 2026-12-24)
+Decision: Extraction saves each API response unchanged (for FAA: the JSON body as received) at a fixed path. Each successful pull replaces the previous file. The file is written to a temporary file first and then renamed, so a failed pull never replaces a good file. No metadata file is kept. Validation and conversion to a table happen in the transform stage.
+Why: A bug in the transform can be fixed and rerun on the same file without calling the source again. The FAA layer changes every 28 days, so a new pull may return different data. JSON keeps details that a CSV loses, such as the difference between `null` and an empty string, and numbers as numbers. Extract only fetches and saves, so each stage can be tested on its own. A metadata file would only repeat what is already available: the retrieval time is the file's modification time, the request comes from the config files (tracked in git), size and hash can be computed from the file, and FAA's own data date is the `EFF_DATE` column (D-005).
+Rejected: Converting the JSON to CSV during extraction. A `meta.json` next to each raw file (dropped on 2026-12-24). A folder per retrieval date, which keeps history but makes the transform look up the latest folder. A second request for the layer's last edit date (dropped on 2026-12-24): it records when the layer was published on ArcGIS (2026-11-28) rather than FAA's effective date (2026-11-26).
+Revisit if: We need to compare pulls over time, or a source's request parameters change between runs.

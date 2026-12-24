@@ -1,21 +1,23 @@
+import { appConfig } from "../config/appConfig.js";
 import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
+import { saveRawFile } from "./extract/rawStore.js";
 
-/** The part of the FAA response that is printed here. */
+/** The part of the FAA response that is summarized here. */
 type AirportsResponse = {
-    features: { attributes: Record<string, string | number | null> }[];
+    features: { attributes: { EFF_DATE?: string } }[];
 };
 
 try {
     // 1. Extract: FAA airports
     const raw = await fetchAirportsRaw();
+    await saveRawFile(appConfig.faaAirportsRawFile, raw);
 
     const body: AirportsResponse = JSON.parse(raw);
-    const airports = body.features.map((feature) => feature.attributes);
-    const firstAirport = airports[0];
-
-    console.log(`FAA airports: ${airports.length}`);
-    console.log(`FAA data effective date: ${firstAirport?.EFF_DATE ?? "unknown"}`);
-    console.table(airports, ["ARPT_ID", "ARPT_NAME", "CITY", "STATE_CODE", "FAR_139_TYPE_CODE"]);
+    const airportCount = body.features.length;
+    const effectiveDate = body.features[0]?.attributes.EFF_DATE ?? "unknown";
+    console.log(
+        `Saved ${airportCount} FAA airports (effective ${effectiveDate}) to ${appConfig.faaAirportsRawFile}`
+    );
 } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.error(`FAA airports extraction failed: ${message}`);
