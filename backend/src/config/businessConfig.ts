@@ -15,7 +15,8 @@ export const businessConfig = {
             "LAT_DECIMAL",
             "LONG_DECIMAL",
             "FACILITY_USE_CODE",
-            "FAR_139_TYPE_CODE"
+            "FAR_139_TYPE_CODE",
+            "EFF_DATE"
         ]
     }
 };

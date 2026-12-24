@@ -34,11 +34,11 @@ Why: Part 139 airports are the ones certified for commercial passenger service. 
 Rejected: Pulling all 19,451 facilities and filtering locally.
 Revisit if: We need airports without a certificate, for example small destinations in the BTS flight data.
 
-## D-005 · Ten columns from the FAA layer
+## D-005 · Eleven columns from the FAA layer
 
 Date: 2026-12-23
-Decision: Keep `SITE_NO`, `ARPT_ID`, `ICAO_ID`, `ARPT_NAME`, `CITY`, `STATE_CODE`, `LAT_DECIMAL`, `LONG_DECIMAL`, `FACILITY_USE_CODE` and `FAR_139_TYPE_CODE`, out of about 98.
-Why: Each column has a use. Identifiers join to other FAA layers (`SITE_NO`) and to BTS flight data (`ARPT_ID`). Name, city and state resolve questions such as "Santa Ana" and "New England". Coordinates find nearby airports, for example around LA. Certificate type and public or private use classify the airport.
+Decision: Keep `SITE_NO`, `ARPT_ID`, `ICAO_ID`, `ARPT_NAME`, `CITY`, `STATE_CODE`, `LAT_DECIMAL`, `LONG_DECIMAL`, `FACILITY_USE_CODE`, `FAR_139_TYPE_CODE` and `EFF_DATE`, out of about 98.
+Why: Each column has a use. Identifiers join to other FAA layers (`SITE_NO`) and to BTS flight data (`ARPT_ID`). Name, city and state resolve questions such as "Santa Ana" and "New England". Coordinates find nearby airports, for example around LA. Certificate type and public or private use classify the airport. `EFF_DATE` is the date from which the FAA data is in effect, so answers can state how current the airport data is (added 2026-12-24).
 Rejected: `SITE_TYPE_CODE` and `ARPT_STATUS`. With the D-004 filter, all 520 rows hold the same value (airport, operational).
 Revisit if: The filter changes and these columns start to vary.
 
@@ -53,7 +53,7 @@ Revisit if: Not expected.
 ## D-007 · Store raw responses exactly as the source delivered them
 
 Date: 2026-12-23
-Decision: Extraction saves each API response unchanged (for FAA: the JSON body as received), with a `meta.json` next to it: retrieval time, URL and parameters, the source's last data edit date, and a SHA-256 hash. Validation and conversion to a table happen in the transform stage.
+Decision: Extraction saves each API response unchanged (for FAA: the JSON body as received), with a `meta.json` next to it: retrieval time, URL and parameters, and a SHA-256 hash. For FAA, the source's own data date comes from the `EFF_DATE` column inside the data (D-005), not from `meta.json`. Validation and conversion to a table happen in the transform stage.
 Why: A bug in the transform can be fixed and rerun on the same file without calling the source again; the FAA layer changes every 28 days, so a new pull may return different data. JSON keeps details that a CSV loses, such as the difference between `null` and an empty string, and numbers as numbers. Extract only fetches and saves, so each stage can be tested on its own.
-Rejected: Converting the JSON to CSV during extraction.
+Rejected: Converting the JSON to CSV during extraction. A second request for the layer's last edit date, for `meta.json` (dropped on 2026-12-24): it adds a request and code, and it records when the layer was published on ArcGIS (2026-11-28) rather than FAA's effective date (2026-11-26).
 Revisit if: A source returns responses too large to keep unchanged.
