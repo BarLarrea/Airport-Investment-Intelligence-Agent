@@ -84,3 +84,20 @@ Why: Settings that change together sit together. If BTS changes its download for
 Rejected: Splitting by kind (technical, business, URLs), which spread each source over three files. A shared config type or a source registry, which two sources do not need.
 Tradeoff: A source file mixes technical settings with choices about which data we pull, such as the FAA Part 139 filter. There is no single file that lists all the URLs or timeouts.
 Revisit if: Several sources start repeating the same settings.
+
+## D-011 · Build the database in DuckDB: load, validate, clean, save
+
+Date: 2026-12-26
+Decision: The raw files are loaded into the tables `raw_airports` and `raw_traffic`, validated there, and cleaned with SQL into the tables `airports` and `route_traffic`. All four tables are kept in one DuckDB file, `backend/data/airports.duckdb`. Column types are declared at load time, so a value of the wrong type fails the load. SQL checks then cover the content, such as empty or duplicate airport codes, months outside 1 to 12, and negative counts. A failed check stops the run with a clear message and leaves the existing `airports` and `route_traffic` tables unchanged. Cleaning removes rows with zero departures, merges split rows (D-012) and aligns airport codes that differ between the FAA and BTS.
+Why: The traffic files hold about 1.5 million rows, and filtering and summing them is what SQL does well. DuckDB runs inside the application with no server and reads CSV and JSON directly. Keeping the raw tables lets us open them and compare them with the cleaned ones when a number looks wrong.
+Rejected: Cleaning row by row in TypeScript. Temporary raw tables, which would keep the file smaller but could not be inspected after a run. Silently skipping invalid rows, which would make totals wrong without anyone noticing.
+Revisit if: The data no longer fits on one machine, or several processes need to write to the database.
+
+## D-012 · One traffic row per carrier, route, month and service class
+
+Date: 2026-12-26
+Decision: T-100 rows that share the same carrier, route, month and service class are summed into one row. Average seats per flight (seats divided by passenger departures) is one of the analysis metrics.
+Why: BTS can split the same service over several rows, for example by aircraft type, and we do not request the column that tells them apart. One row per service gives each row a clear meaning and does not change any total. Average seats per flight hints at the kind of investment an airport needs: small aircraft leave room to grow with larger ones, while large, full aircraft suggest growth needs more flights.
+Rejected: Adding the aircraft type column. It would show the aircraft mix within a route, but needs another download and a code lookup table, and average seats per flight is enough for ranking.
+Limitation: The metric is only a hint, because we have no data on gates or runway capacity.
+Revisit if: The analysis needs to separate wide-body from narrow-body aircraft.
