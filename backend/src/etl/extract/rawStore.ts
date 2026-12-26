@@ -5,7 +5,7 @@ import path from "node:path";
  * Saves a raw source response to filePath, replacing any previous version.
  * Writes to a temporary file first, so a failed write never replaces a good file.
  */
-export async function saveRawFile(filePath: string, content: string): Promise<void> {
+export async function saveRawFile(filePath: string, content: string | Uint8Array): Promise<void> {
     const dir = path.dirname(filePath);
     const tempPath = `${filePath}.tmp`;
 
