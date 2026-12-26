@@ -8,5 +8,5 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 export const appConfig = {
     httpTimeoutMs: 30000,
 
-    faaFacilitiesRawDir: path.join(ROOT, "data", "raw", "faa", "facilities")
+    faaAirportsRawFile: path.join(ROOT, "data", "raw", "faa", "airports.json")
 };
