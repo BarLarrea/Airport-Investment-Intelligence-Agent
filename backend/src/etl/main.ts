@@ -1,18 +1,52 @@
 import path from "node:path";
+import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { appConfig } from "../config/appConfig.js";
 import { businessConfig } from "../config/businessConfig.js";
 import { faaAirportsConfig } from "../config/sources/faaAirportsConfig.js";
 import { t100Config } from "../config/sources/t100Config.js";
 import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
 import { saveRawFile } from "./extract/rawStore.js";
 import { fetchT100Year } from "./extract/t100Client.js";
+import { loadRawAirports } from "./load/loadRawAirports.js";
+import { loadRawTraffic } from "./load/loadRawTraffic.js";
 
 /** The part of the FAA response that is summarized here. */
 type AirportsResponse = {
     features: { attributes: { EFF_DATE?: string } }[];
 };
 
+// With --skip-download, the run uses the raw files that are already on disk.
+const skipDownload = process.argv.includes("--skip-download");
+
 try {
-    // 1. Extract: FAA airports
+    if (skipDownload) {
+        console.log("Skipping the download, using the raw files on disk");
+    } else {
+        await extractSources();
+    }
+
+    // Opens the database file, or creates it on the first run.
+    const database = await DuckDBInstance.create(appConfig.databaseFile);
+    const connection = await database.connect();
+
+    await loadRawAirports(connection);
+    await printTable(connection, "raw_airports");
+
+    await loadRawTraffic(connection);
+    await printTable(connection, "raw_traffic");
+
+    // Closing writes everything to the file and releases it for other programs.
+    connection.closeSync();
+    database.closeSync();
+    console.log(`\nSaved the database to ${appConfig.databaseFile}`);
+} catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.error(`ETL failed: ${message}`);
+    process.exitCode = 1;
+}
+
+/** Downloads all the sources and saves them as raw files. */
+async function extractSources(): Promise<void> {
     const raw = await fetchAirportsRaw();
     await saveRawFile(faaAirportsConfig.rawFile, raw);
 
@@ -23,15 +57,21 @@ try {
         `Saved ${airportCount} FAA airports (effective ${effectiveDate}) to ${faaAirportsConfig.rawFile}`
     );
 
-    // 2. Extract: T-100 traffic, one year at a time
+    // T-100 traffic is downloaded one year at a time.
     for (const year of businessConfig.trafficYears) {
         const zipFile = await fetchT100Year(year);
         const filePath = path.join(t100Config.rawDir, `${year}.zip`);
         await saveRawFile(filePath, zipFile);
         console.log(`Saved T-100 traffic for ${year} to ${filePath}`);
     }
-} catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    console.error(`Extraction failed: ${message}`);
-    process.exitCode = 1;
+}
+
+/** Prints the row count of a table and its first five rows. */
+async function printTable(connection: DuckDBConnection, tableName: string): Promise<void> {
+    const countResult = await connection.runAndReadAll(`SELECT count(*) FROM ${tableName}`);
+    const rowCount = countResult.getRows()[0]?.[0];
+    console.log(`\nLoaded ${rowCount} rows into ${tableName}. First five:`);
+
+    const sampleResult = await connection.runAndReadAll(`SELECT * FROM ${tableName} LIMIT 5`);
+    console.table(sampleResult.getRowObjectsJson());
 }

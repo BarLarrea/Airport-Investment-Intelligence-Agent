@@ -6,5 +6,6 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 /** Technical settings shared by the whole application. */
 export const appConfig = {
-    rawDataDir: path.join(ROOT, "data", "raw")
+    rawDataDir: path.join(ROOT, "data", "raw"),
+    databaseFile: path.join(ROOT, "data", "airports.duckdb")
 };
