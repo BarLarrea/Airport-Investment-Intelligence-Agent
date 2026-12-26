@@ -7,19 +7,19 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
 ### FAA
 
 - **Definition:** The Federal Aviation Administration, the US government agency that regulates civil aviation and keeps the official records of US airports.
-- **Where:** `backend/src/config/dataSources.ts` holds the URL of the FAA airport data. `backend/src/config/businessConfig.ts` holds the filter and columns we request from it.
+- **Where:** `backend/src/config/sources/faaAirportsConfig.ts` holds the URL of the FAA airport data, and the filter and columns we request from it.
 - **Why:** FAA is the authoritative source for which airports exist, what they are called, where they are and how they are certified.
 
 ### NTAD
 
 - **Definition:** The National Transportation Atlas Database, a set of public geographic datasets published by the US Department of Transportation (Bureau of Transportation Statistics). Its Aviation Facilities dataset is built from FAA records and refreshed every 28 days.
-- **Where:** The layer URL in `backend/src/config/dataSources.ts` points to the NTAD Aviation Facilities layer.
+- **Where:** The layer URL in `backend/src/config/sources/faaAirportsConfig.ts` points to the NTAD Aviation Facilities layer.
 - **Why:** It publishes the FAA airport records through a public REST API with no key (decision D-003).
 
 ### ArcGIS
 
 - **Definition:** A platform by Esri for publishing geographic data. Each dataset is published as a **layer**: a table of records, each with a location. Every layer has the same REST API.
-- **Where:** The NTAD Aviation Facilities layer is an ArcGIS layer. Its URL is in `backend/src/config/dataSources.ts`.
+- **Where:** The NTAD Aviation Facilities layer is an ArcGIS layer. Its URL is in `backend/src/config/sources/faaAirportsConfig.ts`.
 - **Why:** The FAA airport data is published on ArcGIS, so its API is how we read the data.
 
 ### ArcGIS query parameters
@@ -30,7 +30,7 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
   - `returnGeometry`: whether to return map shapes. We use `false`, since coordinates also come as ordinary columns.
   - `f`: the response format. We use `json`.
   - `exceededTransferLimit`: a flag in the response. It means more rows matched than were returned, because one request returns at most 2,000 rows on this layer.
-- **Where:** The filter and columns are in `backend/src/config/businessConfig.ts`.
+- **Where:** The filter and columns are in `backend/src/config/sources/faaAirportsConfig.ts`.
 - **Why:** The API filters and selects columns on the server, so one small request returns exactly the 520 airports we need (decision D-004).
 
 ### Part 139 certificate
@@ -48,7 +48,7 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
     - D: 159 to 200 ft (61 m), for example the Boeing 767.
     - E: 200 ft (61 m) and longer, long-haul wide-body aircraft such as the Boeing 777.
   - In the data pulled on 2026-12-23, the most common types are `I B` (172 airports) and `I A` (102). 27 airports are `I E`, including LAX, SFO, BOS and ANC. 79 airports are Class IV.
-- **Where:** The filter in `backend/src/config/businessConfig.ts` keeps only airports that have this certificate. `FAR_139_TYPE_CODE` is one of the requested columns.
+- **Where:** The filter in `backend/src/config/sources/faaAirportsConfig.ts` keeps only airports that have this certificate. `FAR_139_TYPE_CODE` is one of the requested columns.
 - **Why:** It separates commercial airports (520) from the 19,451 facilities in the dataset, most of which are private airfields, heliports and seaplane bases. Before passenger data is available, the class and letter give a first indication of an airport's size and of the aircraft it serves, for example long-haul service at Anchorage.
 
 ### Airport identifiers
@@ -58,11 +58,11 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
   - `ARPT_ID`: the FAA location identifier, usually 3 characters, for example `LAX`.
   - `ICAO_ID`: the 4-letter international code, for example `KLAX`. Alaska and Hawaii codes start with `P`, for example `PANC`.
   - IATA code: the 3-letter code used by airlines and in airline statistics. For commercial airports it usually matches `ARPT_ID`, but not always. Grand Canyon West is `1G4` at FAA and `GCW` at IATA.
-- **Where:** All three FAA codes are columns in `backend/src/config/businessConfig.ts`.
+- **Where:** All three FAA codes are columns in `backend/src/config/sources/faaAirportsConfig.ts`.
 - **Why:** `SITE_NO` joins to other FAA layers. `ARPT_ID` is the planned key for joining to airline flight data. `ICAO_ID` helps recognize an airport when a user types that code.
 
 ### Public or private use
 
 - **Definition:** `FACILITY_USE_CODE` says whether an airport is open to all pilots (`PU`, public use) or only to pilots the owner allows (`PR`, private use). This is separate from commercial certification.
-- **Where:** A column in `backend/src/config/businessConfig.ts`.
+- **Where:** A column in `backend/src/config/sources/faaAirportsConfig.ts`.
 - **Why:** Two of the 520 commercial airports are private-use, Red Dog (DGG, AK) and Kapalua (JHM, HI). They stay in the data, and the ranking stage decides whether they are investment candidates (decision D-006).

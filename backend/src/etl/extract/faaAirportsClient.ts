@@ -1,9 +1,7 @@
 // FAA publishes its airport data as an ArcGIS layer, so the request here
 // follows the ArcGIS REST API.
 
-import { appConfig } from "../../config/appConfig.js";
-import { businessConfig } from "../../config/businessConfig.js";
-import { dataSources } from "../../config/dataSources.js";
+import { faaAirportsConfig } from "../../config/sources/faaAirportsConfig.js";
 
 /** The fields of an ArcGIS query response that are checked before saving. */
 type QueryResponseStatus = {
@@ -16,15 +14,15 @@ type QueryResponseStatus = {
  * Throws if the request fails or the response is incomplete.
  */
 export async function fetchAirportsRaw(): Promise<string> {
-    const queryUrl = `${dataSources.faaFacilities.arcgisLayerUrl}/query`;
-    const outFields = businessConfig.faaFacilities.fields.join(",");
+    const queryUrl = `${faaAirportsConfig.arcgisLayerUrl}/query`;
+    const outFields = faaAirportsConfig.fields.join(",");
     const params = new URLSearchParams({
-        where: businessConfig.faaFacilities.filter,
+        where: faaAirportsConfig.filter,
         outFields,
         returnGeometry: "false",
         f: "json"
     });
-    const timeoutSignal = AbortSignal.timeout(appConfig.httpTimeoutMs);
+    const timeoutSignal = AbortSignal.timeout(faaAirportsConfig.timeoutMs);
 
     const res = await fetch(`${queryUrl}?${params}`, { signal: timeoutSignal });
     if (!res.ok) {

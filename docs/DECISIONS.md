@@ -75,3 +75,12 @@ Why: These columns cover traffic growth, load factor, route distance, the passen
 Rejected: DEPARTURES_SCHEDULED, because it is not a reliable measure of cancellations (Alaska Airlines, Anchorage to Seattle, August 2026: 162 scheduled, 182 performed). Origin and destination countries and numeric airport IDs, which have no current use. The BTS DB1B ticket sample, which shows full passenger itineraries but is not needed for the ranking.
 Limitation: The data does not separate local passengers from connecting ones.
 Revisit if: The ranking needs to separate local demand from connecting demand.
+
+## D-010 · Organize configuration by data source
+
+Date: 2026-12-26
+Decision: Each data source has one config file under `backend/src/config/sources/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed.
+Why: Settings that change together sit together. If BTS changes its download form, the URL and the columns change in one file. A source can be read in one place, and a new source adds a file instead of edits to three files.
+Rejected: Splitting by kind (technical, business, URLs), which spread each source over three files. A shared config type or a source registry, which two sources do not need.
+Tradeoff: A source file mixes technical settings with choices about which data we pull, such as the FAA Part 139 filter. There is no single file that lists all the URLs or timeouts.
+Revisit if: Several sources start repeating the same settings.
