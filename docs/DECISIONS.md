@@ -57,3 +57,30 @@ Decision: Extraction saves each API response unchanged (for FAA: the JSON body a
 Why: A bug in the transform can be fixed and rerun on the same file without calling the source again. The FAA layer changes every 28 days, so a new pull may return different data. JSON keeps details that a CSV loses, such as the difference between `null` and an empty string, and numbers as numbers. Extract only fetches and saves, so each stage can be tested on its own. A metadata file would only repeat what is already available: the retrieval time is the file's modification time, the request comes from the config files (tracked in git), size and hash can be computed from the file, and FAA's own data date is the `EFF_DATE` column (D-005).
 Rejected: Converting the JSON to CSV during extraction. A `meta.json` next to each raw file (dropped on 2026-12-24). A folder per retrieval date, which keeps history but makes the transform look up the latest folder. A second request for the layer's last edit date (dropped on 2026-12-24): it records when the layer was published on ArcGIS (2026-11-28) rather than FAA's effective date (2026-11-26).
 Revisit if: We need to compare pulls over time, or a source's request parameters change between runs.
+
+## D-008 · Use BTS T-100 Segment (All Carriers) as the traffic source
+
+Date: 2026-12-26
+Decision: Traffic data comes from the BTS T-100 Segment (All Carriers) table on TranStats, for the years 2024 to 2026, downloaded one full year per request. All service classes are kept, including cargo. Filtering happens in the processing stage.
+Why: Each row holds one carrier's monthly flights, seats, passengers and distance on one route, so a single source gives both airport totals (passengers, load factor) and route distances, which the long-haul question needs. Keeping cargo matters: in August 2026, 38% of all departures from Anchorage were 2,500 miles or longer, against 12% of passenger departures. Comparing the latest 12 months (to September 2026) with the 12 before them needs data from October 2024. A trial download of 2025 took about 60 seconds and returned 571,262 rows (6.3 MB zipped). For July to December 2025, departures, passengers and seats matched the BTS airport summary table in 5,501 of 5,507 airport-months.
+Rejected: The BTS "T100 Segment Summary By Origin Airport" table on data.bts.gov. It has an API, but no routes, only average distances.
+Tradeoff: TranStats offers this table through a download form, not an API, so a change to the page can break the download.
+Revisit if: BTS changes the form or publishes route-level data through an API.
+
+## D-009 · Request eleven T-100 columns, by flight segment
+
+Date: 2026-12-26
+Decision: Request YEAR, MONTH, ORIGIN, DEST, DEST_CITY_NAME, UNIQUE_CARRIER, CLASS, DISTANCE, DEPARTURES_PERFORMED, SEATS and PASSENGERS. DEST is the next stop of the aircraft, not the passenger's final destination.
+Why: These columns cover traffic growth, load factor, route distance, the passenger and cargo split, and which carrier changed its service. Segment data fits a capacity question, because a connecting passenger also uses the terminal and a seat at the connecting airport.
+Rejected: DEPARTURES_SCHEDULED, because it is not a reliable measure of cancellations (Alaska Airlines, Anchorage to Seattle, August 2026: 162 scheduled, 182 performed). Origin and destination countries and numeric airport IDs, which have no current use. The BTS DB1B ticket sample, which shows full passenger itineraries but is not needed for the ranking.
+Limitation: The data does not separate local passengers from connecting ones.
+Revisit if: The ranking needs to separate local demand from connecting demand.
+
+## D-010 · Organize configuration by data source
+
+Date: 2026-12-26
+Decision: Each data source has one config file under `backend/src/config/sources/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed.
+Why: Settings that change together sit together. If BTS changes its download form, the URL and the columns change in one file. A source can be read in one place, and a new source adds a file instead of edits to three files.
+Rejected: Splitting by kind (technical, business, URLs), which spread each source over three files. A shared config type or a source registry, which two sources do not need.
+Tradeoff: A source file mixes technical settings with choices about which data we pull, such as the FAA Part 139 filter. There is no single file that lists all the URLs or timeouts.
+Revisit if: Several sources start repeating the same settings.

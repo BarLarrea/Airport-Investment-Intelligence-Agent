@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
-import { businessConfig } from "../src/config/businessConfig.js";
+import { faaAirportsConfig } from "../src/config/sources/faaAirportsConfig.js";
 import { fetchAirportsRaw } from "../src/etl/extract/faaAirportsClient.js";
 
 /** Replaces fetch with one that answers every request with the given body and status. */
@@ -27,8 +27,8 @@ describe("fetchAirportsRaw", () => {
         const requestArgument = fetchMock.mock.calls[0]?.arguments[0];
         const requestedUrl = new URL(String(requestArgument));
         const params = requestedUrl.searchParams;
-        const expectedFields = businessConfig.faaFacilities.fields.join(",");
-        assert.equal(params.get("where"), businessConfig.faaFacilities.filter);
+        const expectedFields = faaAirportsConfig.fields.join(",");
+        assert.equal(params.get("where"), faaAirportsConfig.filter);
         assert.equal(params.get("outFields"), expectedFields);
         assert.equal(params.get("f"), "json");
     });
