@@ -29,7 +29,7 @@ async function loadCsvFiles(
     // FILE_YEAR is taken from the file name, to validate it against the YEAR column.
     // BTS writes counts with decimals (10.00), so they are loaded as DOUBLE.
     await connection.run(
-        `
+        `--sql
         CREATE OR REPLACE TABLE raw_traffic AS
         SELECT
             * EXCLUDE (filename),

@@ -6,7 +6,7 @@ export async function loadRawAirports(connection: DuckDBConnection): Promise<voi
     // The file is one JSON object with a `features` list. Each feature holds one
     // airport under `attributes`. UNNEST turns the list into rows.
     await connection.run(
-        `
+        `--sql
         CREATE OR REPLACE TABLE raw_airports AS
         SELECT airport.*
         FROM (

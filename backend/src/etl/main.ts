@@ -9,6 +9,7 @@ import { saveRawFile } from "./extract/rawStore.js";
 import { fetchT100Year } from "./extract/t100Client.js";
 import { loadRawAirports } from "./load/loadRawAirports.js";
 import { loadRawTraffic } from "./load/loadRawTraffic.js";
+import { validateRawData } from "./validateRawData.js";
 
 /** The part of the FAA response that is summarized here. */
 type AirportsResponse = {
@@ -34,6 +35,9 @@ try {
 
     await loadRawTraffic(connection);
     await printTable(connection, "raw_traffic");
+
+    await validateRawData(connection);
+    console.log("\nThe raw data is valid");
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();
