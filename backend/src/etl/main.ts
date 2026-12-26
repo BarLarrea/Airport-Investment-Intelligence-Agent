@@ -9,6 +9,7 @@ import { saveRawFile } from "./extract/rawStore.js";
 import { fetchT100Year } from "./extract/t100Client.js";
 import { loadRawAirports } from "./load/loadRawAirports.js";
 import { loadRawTraffic } from "./load/loadRawTraffic.js";
+import { createAirports } from "./transform/createAirports.js";
 import { validateRawData } from "./validateRawData.js";
 
 /** The part of the FAA response that is summarized here. */
@@ -38,6 +39,9 @@ try {
 
     await validateRawData(connection);
     console.log("\nThe raw data is valid");
+
+    await createAirports(connection);
+    await printTable(connection, "airports");
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();
@@ -74,7 +78,7 @@ async function extractSources(): Promise<void> {
 async function printTable(connection: DuckDBConnection, tableName: string): Promise<void> {
     const countResult = await connection.runAndReadAll(`SELECT count(*) FROM ${tableName}`);
     const rowCount = countResult.getRows()[0]?.[0];
-    console.log(`\nLoaded ${rowCount} rows into ${tableName}. First five:`);
+    console.log(`\n${tableName}: ${rowCount} rows. First five:`);
 
     const sampleResult = await connection.runAndReadAll(`SELECT * FROM ${tableName} LIMIT 5`);
     console.table(sampleResult.getRowObjectsJson());
