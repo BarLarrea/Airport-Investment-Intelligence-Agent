@@ -4,14 +4,14 @@ import { businessConfig } from "../config/businessConfig.js";
 /** Each query counts the rows that have the problem. Zero means the data is valid. */
 const checks = [
     {
-        problem: "raw_airports: rows without an airport code",
-        query: "SELECT count(*) FROM raw_airports WHERE ARPT_ID IS NULL OR ARPT_ID = ''"
+        problem: "raw_faa_airports: rows without an airport code",
+        query: "SELECT count(*) FROM raw_faa_airports WHERE ARPT_ID IS NULL OR ARPT_ID = ''"
     },
     {
-        problem: "raw_airports: airport codes that appear more than once",
+        problem: "raw_faa_airports: airport codes that appear more than once",
         query: `--sql
             SELECT count(*) FROM (
-                SELECT ARPT_ID FROM raw_airports GROUP BY ARPT_ID HAVING count(*) > 1
+                SELECT ARPT_ID FROM raw_faa_airports GROUP BY ARPT_ID HAVING count(*) > 1
             )`
     },
     {
@@ -48,10 +48,10 @@ export async function validateRawData(
 
     const airportCount = await readCount(
         connection,
-        "SELECT count(*) FROM raw_airports"
+        "SELECT count(*) FROM raw_faa_airports"
     );
     if (airportCount === 0) {
-        problems.push("raw_airports: the table is empty");
+        problems.push("raw_faa_airports: the table is empty");
     }
 
     for (const year of businessConfig.trafficYears) {

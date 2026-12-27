@@ -2,8 +2,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { btsAirportsConfig } from "../../config/sources/btsAirportsConfig.js";
-import { extractCsv } from "./extractCsv.js";
+import { btsAirportsConfig } from "../../../config/sources/btsAirportsConfig.js";
+import { unzipCsv } from "./unzipCsv.js";
 
 /** Loads the raw BTS airport list into the table `raw_bts_airports`. */
 export async function loadRawBtsAirports(connection: DuckDBConnection): Promise<void> {
@@ -12,7 +12,7 @@ export async function loadRawBtsAirports(connection: DuckDBConnection): Promise<
     const csvDir = await mkdtemp(path.join(tmpdir(), "bts-airports-"));
     try {
         const csvPath = path.join(csvDir, "airports.csv");
-        await extractCsv(btsAirportsConfig.rawFile, btsAirportsConfig.csvFileName, csvPath);
+        await unzipCsv(btsAirportsConfig.rawFile, btsAirportsConfig.csvFileName, csvPath);
         await loadCsvFile(connection, csvPath);
     } finally {
         await rm(csvDir, { recursive: true });

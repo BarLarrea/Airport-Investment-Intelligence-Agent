@@ -6,12 +6,12 @@ import { btsAirportsConfig } from "../config/sources/btsAirportsConfig.js";
 import { faaAirportsConfig } from "../config/sources/faaAirportsConfig.js";
 import { t100Config } from "../config/sources/t100Config.js";
 import { fetchBtsAirports } from "./extract/bts/btsAirportsClient.js";
-import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
-import { saveRawFile } from "./extract/rawStore.js";
+import { fetchAirportsRaw } from "./extract/faa/faaAirportsClient.js";
+import { saveRawFile } from "./extract/saveRawFile.js";
 import { fetchT100Year } from "./extract/bts/t100Client.js";
-import { loadRawAirports } from "./load/loadRawAirports.js";
-import { loadRawBtsAirports } from "./load/loadRawBtsAirports.js";
-import { loadRawTraffic } from "./load/loadRawTraffic.js";
+import { loadRawFaaAirports } from "./load/faa/loadRawFaaAirports.js";
+import { loadRawBtsAirports } from "./load/bts/loadRawBtsAirports.js";
+import { loadRawTraffic } from "./load/bts/loadRawTraffic.js";
 import { createAirports } from "./transform/createAirports.js";
 import { validateRawData } from "./validateRawData.js";
 
@@ -34,8 +34,8 @@ try {
     const database = await DuckDBInstance.create(appConfig.databaseFile);
     const connection = await database.connect();
 
-    await loadRawAirports(connection);
-    await printTable(connection, "raw_airports");
+    await loadRawFaaAirports(connection);
+    await printTable(connection, "raw_faa_airports");
 
     await loadRawBtsAirports(connection);
     await printTable(connection, "raw_bts_airports");

@@ -7,7 +7,7 @@ test("createAirports renames the columns and converts the use code and the date"
     const database = await DuckDBInstance.create(":memory:");
     const connection = await database.connect();
     await connection.run(`--sql
-        CREATE TABLE raw_airports AS
+        CREATE TABLE raw_faa_airports AS
         SELECT
             '02187.' AS SITE_NO,
             'SFO' AS ARPT_ID,

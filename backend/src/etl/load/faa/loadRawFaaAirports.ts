@@ -1,13 +1,13 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { faaAirportsConfig } from "../../config/sources/faaAirportsConfig.js";
+import { faaAirportsConfig } from "../../../config/sources/faaAirportsConfig.js";
 
-/** Loads the raw FAA file into the table `raw_airports`, one row per airport. */
-export async function loadRawAirports(connection: DuckDBConnection): Promise<void> {
+/** Loads the raw FAA file into the table `raw_faa_airports`, one row per airport. */
+export async function loadRawFaaAirports(connection: DuckDBConnection): Promise<void> {
     // The file is one JSON object with a `features` list. Each feature holds one
     // airport under `attributes`. UNNEST turns the list into rows.
     await connection.run(
         `--sql
-        CREATE OR REPLACE TABLE raw_airports AS
+        CREATE OR REPLACE TABLE raw_faa_airports AS
         SELECT airport.*
         FROM (
             SELECT UNNEST(features).attributes AS airport

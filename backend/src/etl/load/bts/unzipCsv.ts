@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { unzipSync } from "fflate";
 
 /** Extracts one CSV file from a ZIP file and saves it at `csvPath`. */
-export async function extractCsv(
+export async function unzipCsv(
     zipPath: string,
     csvFileName: string,
     csvPath: string

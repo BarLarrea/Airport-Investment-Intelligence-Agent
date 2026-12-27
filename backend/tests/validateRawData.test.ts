@@ -13,9 +13,9 @@ describe("validateRawData", () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
 
-        await connection.run("CREATE TABLE raw_airports (ARPT_ID VARCHAR)");
+        await connection.run("CREATE TABLE raw_faa_airports (ARPT_ID VARCHAR)");
         await connection.run(
-            "INSERT INTO raw_airports VALUES ('SFO'), ('LAX')"
+            "INSERT INTO raw_faa_airports VALUES ('SFO'), ('LAX')"
         );
 
         await connection.run(`--sql
@@ -42,7 +42,7 @@ describe("validateRawData", () => {
     });
 
     test("reports all the problems in one error", async () => {
-        await connection.run("INSERT INTO raw_airports VALUES ('SFO')");
+        await connection.run("INSERT INTO raw_faa_airports VALUES ('SFO')");
         await connection.run(
             "UPDATE raw_traffic SET MONTH = 13 WHERE YEAR = 2025"
         );

@@ -1,4 +1,4 @@
-// Transforms the raw FAA table `raw_airports` into the clean table `airports`:
+// Transforms the raw FAA table `raw_faa_airports` into the clean table `airports`:
 // 1. Gives every column a clear name, for example STATE_CODE becomes state.
 // 2. Turns the use code (PU = public, PR = private) into is_public_use, true or false.
 // 3. Turns the effective date from text (2026/11/26) into a real date.
@@ -6,7 +6,7 @@
 
 import type { DuckDBConnection } from "@duckdb/node-api";
 
-/** Creates the clean table `airports` from `raw_airports`, one row per airport. */
+/** Creates the clean table `airports` from `raw_faa_airports`, one row per airport. */
 export async function createAirports(connection: DuckDBConnection): Promise<void> {
     // STRPTIME reads the date text by its format, and fails on any other format.
     await connection.run(
@@ -24,7 +24,7 @@ export async function createAirports(connection: DuckDBConnection): Promise<void
             FACILITY_USE_CODE = 'PU' AS is_public_use,
             FAR_139_TYPE_CODE AS part_139_certificate,
             CAST(STRPTIME(EFF_DATE, '%Y/%m/%d') AS DATE) AS effective_date
-        FROM raw_airports
+        FROM raw_faa_airports
         `
     );
 }

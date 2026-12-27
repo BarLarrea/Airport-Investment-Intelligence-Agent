@@ -2,9 +2,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../config/businessConfig.js";
-import { t100Config } from "../../config/sources/t100Config.js";
-import { extractCsv } from "./extractCsv.js";
+import { businessConfig } from "../../../config/businessConfig.js";
+import { t100Config } from "../../../config/sources/t100Config.js";
+import { unzipCsv } from "./unzipCsv.js";
 
 /** Loads the raw T-100 files of all configured years into the table `raw_traffic`. */
 export async function loadRawTraffic(
@@ -17,7 +17,7 @@ export async function loadRawTraffic(
         for (const year of businessConfig.trafficYears) {
             const zipPath = path.join(t100Config.rawDir, `${year}.zip`);
             const csvPath = path.join(csvDir, `${year}.csv`);
-            await extractCsv(zipPath, t100Config.csvFileName, csvPath);
+            await unzipCsv(zipPath, t100Config.csvFileName, csvPath);
         }
         await loadCsvFiles(connection, csvDir);
     } finally {
