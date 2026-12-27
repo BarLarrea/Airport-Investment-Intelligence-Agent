@@ -46,12 +46,12 @@ export async function validateRawData(
 ): Promise<void> {
     const problems: string[] = [];
 
-    const airportCount = await readCount(
-        connection,
-        "SELECT count(*) FROM raw_faa_airports"
-    );
-    if (airportCount === 0) {
-        problems.push("raw_faa_airports: the table is empty");
+    for (const tableName of ["raw_faa_airports", "raw_bts_airports"]) {
+        const tableQuery = `SELECT count(*) FROM ${tableName}`;
+        const rowCount = await readCount(connection, tableQuery);
+        if (rowCount === 0) {
+            problems.push(`${tableName}: the table is empty`);
+        }
     }
 
     for (const year of businessConfig.trafficYears) {

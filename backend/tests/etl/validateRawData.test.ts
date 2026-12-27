@@ -8,7 +8,7 @@ describe("validateRawData", () => {
     let connection: DuckDBConnection;
 
     // Every test starts with a new in-memory database that holds valid data:
-    // two airports, and one flight row for each configured year.
+    // two airports in each airport list, and one flight row for each configured year.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -16,6 +16,11 @@ describe("validateRawData", () => {
         await connection.run("CREATE TABLE raw_faa_airports (ARPT_ID VARCHAR)");
         await connection.run(
             "INSERT INTO raw_faa_airports VALUES ('SFO'), ('LAX')"
+        );
+
+        await connection.run("CREATE TABLE raw_bts_airports (AIRPORT VARCHAR)");
+        await connection.run(
+            "INSERT INTO raw_bts_airports VALUES ('SFO'), ('LAX')"
         );
 
         await connection.run(`--sql
@@ -58,6 +63,15 @@ describe("validateRawData", () => {
             );
             return true;
         });
+    });
+
+    test("reports an empty airport list", async () => {
+        await connection.run("DELETE FROM raw_bts_airports");
+
+        await assert.rejects(
+            validateRawData(connection),
+            /raw_bts_airports: the table is empty/
+        );
     });
 
     test("reports a year that has no rows", async () => {
