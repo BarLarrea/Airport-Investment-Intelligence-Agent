@@ -9,7 +9,8 @@ describe("validateRawData", () => {
 
     // Every test starts with a new in-memory database that holds valid data:
     // two airports in each airport list, one traffic row for each
-    // configured year, and one flight for each configured on-time month.
+    // configured year, one flight for each configured on-time month, and one fare
+    // for each configured year.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -56,6 +57,22 @@ describe("validateRawData", () => {
             const flightDate = `${Number(month)}/15/${year} 12:00:00 AM`;
             await connection.run(
                 `INSERT INTO raw_bts_on_time VALUES ('${yearMonth}', '${flightDate}', 'SFO', 'LAX', '0830', 'N')`
+            );
+        }
+
+        await connection.run(`--sql
+            CREATE TABLE raw_dot_fares (
+                year INTEGER,
+                quarter INTEGER,
+                airport_1 VARCHAR,
+                airport_2 VARCHAR,
+                nsmiles DOUBLE,
+                passengers DOUBLE,
+                fare DOUBLE
+            )`);
+        for (const year of businessConfig.trafficYears) {
+            await connection.run(
+                `INSERT INTO raw_dot_fares VALUES (${year}, 1, 'SFO', 'LAX', 337, 5000, 150)`
             );
         }
     });
@@ -118,6 +135,30 @@ describe("validateRawData", () => {
             assert.match(err.message, /raw_bts_on_time: flights without an origin or destination code: 1/);
             assert.match(err.message, /without a scheduled departure time: 1/);
             assert.match(err.message, /marks as duplicates: 1/);
+            return true;
+        });
+    });
+
+    test("reports a year that has no fares", async () => {
+        await connection.run("DELETE FROM raw_dot_fares WHERE year = 2025");
+
+        await assert.rejects(validateRawData(connection), /no fares for 2025/);
+    });
+
+    test("reports invalid fares", async () => {
+        await connection.run(`--sql
+            INSERT INTO raw_dot_fares VALUES
+                (2026, 5, 'SFO', 'BOS', 2704, 900, 330),
+                (2026, 2, 'SFO', NULL, 2704, 900, 330),
+                (2026, 2, 'SFO', 'JFK', 2586, 900, 0),
+                (2026, 1, 'LAX', 'SFO', 337, 5000, 150)
+        `);
+
+        await assert.rejects(validateRawData(connection), (err: Error) => {
+            assert.match(err.message, /without a quarter between 1 and 4: 1/);
+            assert.match(err.message, /raw_dot_fares: rows without an airport code: 1/);
+            assert.match(err.message, /without a positive fare, passenger count and distance: 1/);
+            assert.match(err.message, /more than once in a quarter, in either order: 1/);
             return true;
         });
     });
