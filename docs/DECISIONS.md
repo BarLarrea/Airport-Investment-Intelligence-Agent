@@ -101,3 +101,12 @@ Why: BTS can split the same service over several rows, for example by aircraft t
 Rejected: Adding the aircraft type column. It would show the aircraft mix within a route, but needs another download and a code lookup table, and average seats per flight is enough for ranking.
 Limitation: The metric is only a hint, because we have no data on gates or runway capacity.
 Revisit if: The analysis needs to separate wide-body from narrow-body aircraft.
+
+## D-013 · Match BTS and FAA airport codes by location
+
+Date: 2026-12-27
+Decision: Traffic rows use the FAA airport code. The BTS Master Coordinate table, a third data source, gives the coordinates of every BTS code. A BTS code and an FAA airport less than one mile apart are the same airport, and the BTS code is replaced with the FAA code. All codes are compared, not only those missing from the FAA list. A BTS code with no FAA airport within one mile is not in our airport list and is not matched to one.
+Why: The FAA and BTS use different codes for some airports. Mesa Gateway is IWA at the FAA and AZA at BTS, so joining on the code alone would show an airport with 2.8 million departing passengers as having none. Codes also change over time: West Palm Beach is PBI in BTS data until July 2026 and DJT from August 2026. The same code can even mean two airports: SAW is Marquette, Michigan at the FAA and Istanbul at BTS. In a trial on the 2024 to 2026 traffic, 23 BTS codes matched an FAA airport with a different code. All 23 were within 0.05 miles, and the next closest airport was 1.4 miles away, so the one-mile limit separates them clearly.
+Rejected: A hand-written list of code replacements. A `bts_code` column in `airports`, because one airport can have two BTS codes.
+How we got here: Claude first proposed the hand-written list, based on its own check of city names and route distances. The developer rejected it, because "Claude checked and decided" is not a reason that can be defended, and asked for a justification that can be. That led to the official BTS table and a rule that anyone can explain and repeat. The new rule found the same 22 airports as the list, plus one military code (HIK) that shares its airfield with Honolulu.
+Revisit if: BTS stops publishing the table, or two different airports in the data are less than one mile apart.
