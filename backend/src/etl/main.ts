@@ -2,11 +2,13 @@ import path from "node:path";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { appConfig } from "../config/appConfig.js";
 import { businessConfig } from "../config/businessConfig.js";
+import { btsAirportsConfig } from "../config/sources/btsAirportsConfig.js";
 import { faaAirportsConfig } from "../config/sources/faaAirportsConfig.js";
 import { t100Config } from "../config/sources/t100Config.js";
+import { fetchBtsAirports } from "./extract/bts/btsAirportsClient.js";
 import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
 import { saveRawFile } from "./extract/rawStore.js";
-import { fetchT100Year } from "./extract/t100Client.js";
+import { fetchT100Year } from "./extract/bts/t100Client.js";
 import { loadRawAirports } from "./load/loadRawAirports.js";
 import { loadRawTraffic } from "./load/loadRawTraffic.js";
 import { createAirports } from "./transform/createAirports.js";
@@ -64,6 +66,10 @@ async function extractSources(): Promise<void> {
     console.log(
         `Saved ${airportCount} FAA airports (effective ${effectiveDate}) to ${faaAirportsConfig.rawFile}`
     );
+
+    const btsAirportsZip = await fetchBtsAirports();
+    await saveRawFile(btsAirportsConfig.rawFile, btsAirportsZip);
+    console.log(`Saved the BTS airport list to ${btsAirportsConfig.rawFile}`);
 
     // T-100 traffic is downloaded one year at a time.
     for (const year of businessConfig.trafficYears) {
