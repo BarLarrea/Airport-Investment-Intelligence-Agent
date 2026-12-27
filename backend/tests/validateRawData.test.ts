@@ -19,7 +19,7 @@ describe("validateRawData", () => {
         );
 
         await connection.run(`--sql
-            CREATE TABLE raw_traffic (
+            CREATE TABLE raw_bts_traffic (
                 FILE_YEAR INTEGER,
                 YEAR INTEGER,
                 MONTH INTEGER,
@@ -32,7 +32,7 @@ describe("validateRawData", () => {
             )`);
         for (const year of businessConfig.trafficYears) {
             await connection.run(
-                `INSERT INTO raw_traffic VALUES (${year}, ${year}, 8, 'SFO', 'LAX', 10, 1500, 1200, 337)`
+                `INSERT INTO raw_bts_traffic VALUES (${year}, ${year}, 8, 'SFO', 'LAX', 10, 1500, 1200, 337)`
             );
         }
     });
@@ -44,7 +44,7 @@ describe("validateRawData", () => {
     test("reports all the problems in one error", async () => {
         await connection.run("INSERT INTO raw_faa_airports VALUES ('SFO')");
         await connection.run(
-            "UPDATE raw_traffic SET MONTH = 13 WHERE YEAR = 2025"
+            "UPDATE raw_bts_traffic SET MONTH = 13 WHERE YEAR = 2025"
         );
 
         await assert.rejects(validateRawData(connection), (err: Error) => {
@@ -61,7 +61,7 @@ describe("validateRawData", () => {
     });
 
     test("reports a year that has no rows", async () => {
-        await connection.run("DELETE FROM raw_traffic WHERE FILE_YEAR = 2025");
+        await connection.run("DELETE FROM raw_bts_traffic WHERE FILE_YEAR = 2025");
 
         await assert.rejects(validateRawData(connection), /no rows for 2025/);
     });

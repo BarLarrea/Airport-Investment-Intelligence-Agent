@@ -11,8 +11,8 @@ import { saveRawFile } from "./extract/saveRawFile.js";
 import { fetchT100Year } from "./extract/bts/t100Client.js";
 import { loadRawFaaAirports } from "./load/faa/loadRawFaaAirports.js";
 import { loadRawBtsAirports } from "./load/bts/loadRawBtsAirports.js";
-import { loadRawTraffic } from "./load/bts/loadRawTraffic.js";
-import { createAirports } from "./transform/createAirports.js";
+import { loadRawBtsTraffic } from "./load/bts/loadRawBtsTraffic.js";
+import { createFaaAirports } from "./transform/createFaaAirports.js";
 import { validateRawData } from "./validateRawData.js";
 
 /** The part of the FAA response that is summarized here. */
@@ -40,14 +40,14 @@ try {
     await loadRawBtsAirports(connection);
     await printTable(connection, "raw_bts_airports");
 
-    await loadRawTraffic(connection);
-    await printTable(connection, "raw_traffic");
+    await loadRawBtsTraffic(connection);
+    await printTable(connection, "raw_bts_traffic");
 
     await validateRawData(connection);
     console.log("\nThe raw data is valid");
 
-    await createAirports(connection);
-    await printTable(connection, "airports");
+    await createFaaAirports(connection);
+    await printTable(connection, "faa_airports");
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();

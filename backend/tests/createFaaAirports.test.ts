@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DuckDBInstance } from "@duckdb/node-api";
-import { createAirports } from "../src/etl/transform/createAirports.js";
+import { createFaaAirports } from "../src/etl/transform/createFaaAirports.js";
 
-test("createAirports renames the columns and converts the use code and the date", async () => {
+test("createFaaAirports renames the columns and converts the use code and the date", async () => {
     const database = await DuckDBInstance.create(":memory:");
     const connection = await database.connect();
     await connection.run(`--sql
@@ -22,9 +22,9 @@ test("createAirports renames the columns and converts the use code and the date"
             '2026/11/26' AS EFF_DATE
     `);
 
-    await createAirports(connection);
+    await createFaaAirports(connection);
 
-    const result = await connection.runAndReadAll("SELECT * FROM airports");
+    const result = await connection.runAndReadAll("SELECT * FROM faa_airports");
     assert.deepEqual(result.getRowObjectsJson(), [
         {
             faa_code: "SFO",

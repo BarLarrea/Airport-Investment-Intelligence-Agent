@@ -6,8 +6,8 @@ import { businessConfig } from "../../../config/businessConfig.js";
 import { t100Config } from "../../../config/sources/t100Config.js";
 import { unzipCsv } from "./unzipCsv.js";
 
-/** Loads the raw T-100 files of all configured years into the table `raw_traffic`. */
-export async function loadRawTraffic(
+/** Loads the raw T-100 files of all configured years into the table `raw_bts_traffic`. */
+export async function loadRawBtsTraffic(
     connection: DuckDBConnection
 ): Promise<void> {
     // DuckDB cannot read a CSV inside a ZIP file, so the CSV files are first
@@ -33,7 +33,7 @@ async function loadCsvFiles(
     // BTS writes counts with decimals (10.00), so they are loaded as DOUBLE.
     await connection.run(
         `--sql
-        CREATE OR REPLACE TABLE raw_traffic AS
+        CREATE OR REPLACE TABLE raw_bts_traffic AS
         SELECT
             * EXCLUDE (filename),
             CAST(parse_filename(filename, true) AS INTEGER) AS FILE_YEAR

@@ -16,23 +16,23 @@ const checks = [
     },
     {
         problem:
-            "raw_traffic: rows whose year differs from the year of their file",
-        query: "SELECT count(*) FROM raw_traffic WHERE YEAR IS DISTINCT FROM FILE_YEAR"
+            "raw_bts_traffic: rows whose year differs from the year of their file",
+        query: "SELECT count(*) FROM raw_bts_traffic WHERE YEAR IS DISTINCT FROM FILE_YEAR"
     },
     {
-        problem: "raw_traffic: rows without a month between 1 and 12",
-        query: "SELECT count(*) FROM raw_traffic WHERE MONTH IS NULL OR MONTH NOT BETWEEN 1 AND 12"
+        problem: "raw_bts_traffic: rows without a month between 1 and 12",
+        query: "SELECT count(*) FROM raw_bts_traffic WHERE MONTH IS NULL OR MONTH NOT BETWEEN 1 AND 12"
     },
     {
-        problem: "raw_traffic: rows without an origin or destination code",
+        problem: "raw_bts_traffic: rows without an origin or destination code",
         query: `--sql
-            SELECT count(*) FROM raw_traffic
+            SELECT count(*) FROM raw_bts_traffic
             WHERE ORIGIN IS NULL OR ORIGIN = '' OR DEST IS NULL OR DEST = ''`
     },
     {
-        problem: "raw_traffic: rows with a missing or negative number",
+        problem: "raw_bts_traffic: rows with a missing or negative number",
         query: `--sql
-            SELECT count(*) FROM raw_traffic
+            SELECT count(*) FROM raw_bts_traffic
             WHERE DEPARTURES_PERFORMED IS NULL OR DEPARTURES_PERFORMED < 0
                OR SEATS IS NULL OR SEATS < 0
                OR PASSENGERS IS NULL OR PASSENGERS < 0
@@ -55,10 +55,10 @@ export async function validateRawData(
     }
 
     for (const year of businessConfig.trafficYears) {
-        const yearQuery = `SELECT count(*) FROM raw_traffic WHERE FILE_YEAR = ${year}`;
+        const yearQuery = `SELECT count(*) FROM raw_bts_traffic WHERE FILE_YEAR = ${year}`;
         const rowCount = await readCount(connection, yearQuery);
         if (rowCount === 0) {
-            problems.push(`raw_traffic: no rows for ${year}`);
+            problems.push(`raw_bts_traffic: no rows for ${year}`);
         }
     }
 
