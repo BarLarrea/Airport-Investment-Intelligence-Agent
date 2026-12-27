@@ -25,5 +25,8 @@ export const t100Config = {
     timeoutMs: 180000,
 
     /** Folder that holds one ZIP file per year. */
-    rawDir: path.join(appConfig.rawDataDir, "bts", "t100")
+    rawDir: path.join(appConfig.rawDataDir, "bts", "t100"),
+
+    /** Name of the data file inside each ZIP file. */
+    csvFileName: "T_T100_SEGMENT_ALL_CARRIER.csv"
 };

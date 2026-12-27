@@ -1,37 +1,44 @@
-import path from "node:path";
-import { businessConfig } from "../config/businessConfig.js";
-import { faaAirportsConfig } from "../config/sources/faaAirportsConfig.js";
-import { t100Config } from "../config/sources/t100Config.js";
-import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
-import { saveRawFile } from "./extract/rawStore.js";
-import { fetchT100Year } from "./extract/t100Client.js";
+// Builds the database in four steps:
+//   1. Extract    download the raw files from the FAA and BTS
+//   2. Load       copy the raw files into raw tables in DuckDB
+//   3. Validate   stop if the raw data is missing or not possible
+//   4. Transform  create the clean tables that the analysis uses
 
-/** The part of the FAA response that is summarized here. */
-type AirportsResponse = {
-    features: { attributes: { EFF_DATE?: string } }[];
-};
+import { DuckDBInstance } from "@duckdb/node-api";
+import { appConfig } from "../config/appConfig.js";
+import { extractSources } from "./extract/extractSources.js";
+import { loadRawTables } from "./load/loadRawTables.js";
+import { createCleanTables } from "./transform/createCleanTables.js";
+import { validateRawData } from "./validateRawData.js";
+
+// With --skip-download, step 1 is skipped and the raw files on disk are used.
+const skipDownload = process.argv.includes("--skip-download");
 
 try {
-    // 1. Extract: FAA airports
-    const raw = await fetchAirportsRaw();
-    await saveRawFile(faaAirportsConfig.rawFile, raw);
-
-    const body: AirportsResponse = JSON.parse(raw);
-    const airportCount = body.features.length;
-    const effectiveDate = body.features[0]?.attributes.EFF_DATE ?? "unknown";
-    console.log(
-        `Saved ${airportCount} FAA airports (effective ${effectiveDate}) to ${faaAirportsConfig.rawFile}`
-    );
-
-    // 2. Extract: T-100 traffic, one year at a time
-    for (const year of businessConfig.trafficYears) {
-        const zipFile = await fetchT100Year(year);
-        const filePath = path.join(t100Config.rawDir, `${year}.zip`);
-        await saveRawFile(filePath, zipFile);
-        console.log(`Saved T-100 traffic for ${year} to ${filePath}`);
+    // ----- Step 1: Extract -----
+    if (!skipDownload) {
+        await extractSources();
     }
+
+    // Opens the database file, or creates it on the first run.
+    const database = await DuckDBInstance.create(appConfig.databaseFile);
+    const connection = await database.connect();
+
+    // ----- Step 2: Load -----
+    await loadRawTables(connection);
+
+    // ----- Step 3: Validate -----
+    await validateRawData(connection);
+
+    // ----- Step 4: Transform -----
+    await createCleanTables(connection);
+
+    // Closing writes everything to the file and releases it for other programs.
+    connection.closeSync();
+    database.closeSync();
+    console.log(`Saved the database to ${appConfig.databaseFile}`);
 } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error(`Extraction failed: ${message}`);
+    console.error(`ETL failed: ${message}`);
     process.exitCode = 1;
 }

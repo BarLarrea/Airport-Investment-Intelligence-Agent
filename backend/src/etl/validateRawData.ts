@@ -1,0 +1,86 @@
+import type { DuckDBConnection } from "@duckdb/node-api";
+import { businessConfig } from "../config/businessConfig.js";
+
+/** Each query counts the rows that have the problem. Zero means the data is valid. */
+const checks = [
+    {
+        problem: "raw_faa_airports: rows without an airport code",
+        query: "SELECT count(*) FROM raw_faa_airports WHERE ARPT_ID IS NULL OR ARPT_ID = ''"
+    },
+    {
+        problem: "raw_faa_airports: airport codes that appear more than once",
+        query: `--sql
+            SELECT count(*) FROM (
+                SELECT ARPT_ID FROM raw_faa_airports GROUP BY ARPT_ID HAVING count(*) > 1
+            )`
+    },
+    {
+        problem:
+            "raw_bts_traffic: rows whose year differs from the year of their file",
+        query: "SELECT count(*) FROM raw_bts_traffic WHERE YEAR IS DISTINCT FROM FILE_YEAR"
+    },
+    {
+        problem: "raw_bts_traffic: rows without a month between 1 and 12",
+        query: "SELECT count(*) FROM raw_bts_traffic WHERE MONTH IS NULL OR MONTH NOT BETWEEN 1 AND 12"
+    },
+    {
+        problem: "raw_bts_traffic: rows without an origin or destination code",
+        query: `--sql
+            SELECT count(*) FROM raw_bts_traffic
+            WHERE ORIGIN IS NULL OR ORIGIN = '' OR DEST IS NULL OR DEST = ''`
+    },
+    {
+        problem: "raw_bts_traffic: rows with a missing or negative number",
+        query: `--sql
+            SELECT count(*) FROM raw_bts_traffic
+            WHERE DEPARTURES_PERFORMED IS NULL OR DEPARTURES_PERFORMED < 0
+               OR SEATS IS NULL OR SEATS < 0
+               OR PASSENGERS IS NULL OR PASSENGERS < 0
+               OR DISTANCE IS NULL OR DISTANCE < 0`
+    }
+];
+
+/** Checks the raw tables and throws one error that lists all the problems found. */
+export async function validateRawData(
+    connection: DuckDBConnection
+): Promise<void> {
+    const problems: string[] = [];
+
+    for (const tableName of ["raw_faa_airports", "raw_bts_airports"]) {
+        const tableQuery = `SELECT count(*) FROM ${tableName}`;
+        const rowCount = await readCount(connection, tableQuery);
+        if (rowCount === 0) {
+            problems.push(`${tableName}: the table is empty`);
+        }
+    }
+
+    for (const year of businessConfig.trafficYears) {
+        const yearQuery = `SELECT count(*) FROM raw_bts_traffic WHERE FILE_YEAR = ${year}`;
+        const rowCount = await readCount(connection, yearQuery);
+        if (rowCount === 0) {
+            problems.push(`raw_bts_traffic: no rows for ${year}`);
+        }
+    }
+
+    for (const check of checks) {
+        const badCount = await readCount(connection, check.query);
+        if (badCount > 0) {
+            problems.push(`${check.problem}: ${badCount}`);
+        }
+    }
+
+    if (problems.length > 0) {
+        throw new Error(`The raw data is not valid:\n${problems.join("\n")}`);
+    }
+    console.log("Validated the raw tables");
+}
+
+/** Runs a query that returns a single count. */
+async function readCount(
+    connection: DuckDBConnection,
+    query: string
+): Promise<number> {
+    const result = await connection.runAndReadAll(query);
+    const count = result.getRows()[0]?.[0];
+    return Number(count);
+}

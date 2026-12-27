@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
-import { t100Config } from "../src/config/sources/t100Config.js";
-import { fetchT100Year } from "../src/etl/extract/t100Client.js";
+import { t100Config } from "../../../../src/config/sources/t100Config.js";
+import { fetchT100Year } from "../../../../src/etl/extract/bts/t100Client.js";
 
 const FORM_PAGE = `
     <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="state+1/=" />
