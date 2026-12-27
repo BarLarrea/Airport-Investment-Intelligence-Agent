@@ -1,5 +1,6 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 import { createAirportCodes } from "./createAirportCodes.js";
+import { createBtsFlights } from "./createBtsFlights.js";
 import { createBtsRouteTraffic } from "./createBtsRouteTraffic.js";
 import { createFaaAirports } from "./createFaaAirports.js";
 
@@ -8,5 +9,6 @@ export async function createCleanTables(connection: DuckDBConnection): Promise<v
     await createFaaAirports(connection);
     await createAirportCodes(connection);
     await createBtsRouteTraffic(connection);
+    await createBtsFlights(connection);
     console.log("Created the clean tables");
 }

@@ -4,6 +4,7 @@ import { btsAirportsConfig } from "../../config/sources/btsAirportsConfig.js";
 import { faaAirportsConfig } from "../../config/sources/faaAirportsConfig.js";
 import { t100Config } from "../../config/sources/t100Config.js";
 import { fetchBtsAirports } from "./bts/btsAirportsClient.js";
+import { downloadOnTimeMonths } from "./bts/downloadOnTimeMonths.js";
 import { fetchT100Year } from "./bts/t100Client.js";
 import { fetchAirportsRaw } from "./faa/faaAirportsClient.js";
 import { saveRawFile } from "./saveRawFile.js";
@@ -25,4 +26,6 @@ export async function extractSources(): Promise<void> {
         await saveRawFile(filePath, trafficZip);
         console.log(`Downloaded the BTS traffic of ${year}`);
     }
+
+    await downloadOnTimeMonths();
 }

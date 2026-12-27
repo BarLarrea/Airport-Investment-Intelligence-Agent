@@ -1,18 +1,29 @@
 // BTS offers its tables through download forms on its TranStats website, one form
 // page per table, so the requests here read and submit such a form.
 
+import { isValidZip } from "./isValidZip.js";
+
 /** Settings of one BTS download. */
 type BtsDownload = {
     formUrl: string;
     fields: string[];
+    /** Name of the data file that the ZIP file must hold. */
+    csvFileName: string;
     /** One year, or "All" for a table that is not split by year. */
     year: string;
+    /** One month number, or "All" for a full year. */
+    month: string;
+    /**
+     * The "Prezipped File" option of the form. For the on-time table it returns a
+     * much larger ready-made file with all the columns, so it is turned off there.
+     */
+    prezipped: boolean;
     timeoutMs: number;
 };
 
 /**
  * Downloads one BTS table and returns the ZIP file exactly as received.
- * Throws if a request fails or BTS does not return a ZIP file.
+ * Throws if a request fails or BTS does not return a valid ZIP file.
  */
 export async function fetchBtsZip(download: BtsDownload): Promise<Uint8Array> {
     const timeoutSignal = AbortSignal.timeout(download.timeoutMs);
@@ -32,10 +43,12 @@ export async function fetchBtsZip(download: BtsDownload): Promise<Uint8Array> {
         __EVENTVALIDATION: readHiddenField(html, "__EVENTVALIDATION"),
         cboGeography: "All",
         cboYear: download.year,
-        cboPeriod: "All",
-        chkDownloadZip: "on",
+        cboPeriod: download.month,
         btnDownload: "Download"
     });
+    if (download.prezipped) {
+        form.set("chkDownloadZip", "on");
+    }
     for (const field of download.fields) {
         form.set(field, "on");
     }
@@ -59,7 +72,14 @@ export async function fetchBtsZip(download: BtsDownload): Promise<Uint8Array> {
             `BTS returned ${contentType} instead of a ZIP file (year: ${download.year})`
         );
     }
-    return fileRes.bytes();
+
+    const zipFile = await fileRes.bytes();
+    if (!isValidZip(zipFile, download.csvFileName)) {
+        throw new Error(
+            `BTS returned a damaged ZIP file (year: ${download.year}, month: ${download.month})`
+        );
+    }
+    return zipFile;
 }
 
 /** Returns the value of a hidden field in the BTS form page. */

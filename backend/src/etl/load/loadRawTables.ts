@@ -1,5 +1,6 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 import { loadRawBtsAirports } from "./bts/loadRawBtsAirports.js";
+import { loadRawBtsOnTime } from "./bts/loadRawBtsOnTime.js";
 import { loadRawBtsTraffic } from "./bts/loadRawBtsTraffic.js";
 import { loadRawFaaAirports } from "./faa/loadRawFaaAirports.js";
 
@@ -8,5 +9,6 @@ export async function loadRawTables(connection: DuckDBConnection): Promise<void>
     await loadRawFaaAirports(connection);
     await loadRawBtsAirports(connection);
     await loadRawBtsTraffic(connection);
+    await loadRawBtsOnTime(connection);
     console.log("Loaded the raw tables");
 }

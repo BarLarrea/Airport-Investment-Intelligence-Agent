@@ -8,7 +8,8 @@ describe("validateRawData", () => {
     let connection: DuckDBConnection;
 
     // Every test starts with a new in-memory database that holds valid data:
-    // two airports in each airport list, and one flight row for each configured year.
+    // two airports in each airport list, one traffic row for each
+    // configured year, and one flight for each configured on-time month.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -38,6 +39,23 @@ describe("validateRawData", () => {
         for (const year of businessConfig.trafficYears) {
             await connection.run(
                 `INSERT INTO raw_bts_traffic VALUES (${year}, ${year}, 8, 'SFO', 'LAX', 10, 1500, 1200, 337)`
+            );
+        }
+
+        await connection.run(`--sql
+            CREATE TABLE raw_bts_on_time (
+                FILE_MONTH VARCHAR,
+                FL_DATE VARCHAR,
+                ORIGIN VARCHAR,
+                DEST VARCHAR,
+                CRS_DEP_TIME VARCHAR,
+                DUP VARCHAR
+            )`);
+        for (const yearMonth of businessConfig.onTimeMonths) {
+            const [year, month] = yearMonth.split("-");
+            const flightDate = `${Number(month)}/15/${year} 12:00:00 AM`;
+            await connection.run(
+                `INSERT INTO raw_bts_on_time VALUES ('${yearMonth}', '${flightDate}', 'SFO', 'LAX', '0830', 'N')`
             );
         }
     });
@@ -78,5 +96,29 @@ describe("validateRawData", () => {
         await connection.run("DELETE FROM raw_bts_traffic WHERE FILE_YEAR = 2025");
 
         await assert.rejects(validateRawData(connection), /no rows for 2025/);
+    });
+
+    test("reports an on-time month that has no flights", async () => {
+        await connection.run("DELETE FROM raw_bts_on_time WHERE FILE_MONTH = '2026-08'");
+
+        await assert.rejects(validateRawData(connection), /no flights for 2026-08/);
+    });
+
+    test("reports invalid on-time flights", async () => {
+        await connection.run(`--sql
+            INSERT INTO raw_bts_on_time VALUES
+                ('2026-08', '7/31/2026 12:00:00 AM', 'SFO', 'LAX', '0830', 'N'),
+                ('2026-08', '8/1/2026 12:00:00 AM', 'SFO', NULL, '0830', 'N'),
+                ('2026-08', '8/1/2026 12:00:00 AM', 'SFO', 'LAX', NULL, 'N'),
+                ('2026-08', '8/1/2026 12:00:00 AM', 'SFO', 'LAX', '0830', 'Y')
+        `);
+
+        await assert.rejects(validateRawData(connection), (err: Error) => {
+            assert.match(err.message, /date is not in the month of their file: 1/);
+            assert.match(err.message, /raw_bts_on_time: flights without an origin or destination code: 1/);
+            assert.match(err.message, /without a scheduled departure time: 1/);
+            assert.match(err.message, /marks as duplicates: 1/);
+            return true;
+        });
     });
 });
