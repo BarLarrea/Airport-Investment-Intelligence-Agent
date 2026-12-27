@@ -58,6 +58,34 @@ const checks = [
     {
         problem: "raw_bts_on_time: flights that BTS marks as duplicates",
         query: "SELECT count(*) FROM raw_bts_on_time WHERE DUP IS DISTINCT FROM 'N'"
+    },
+    {
+        problem: "raw_dot_fares: rows without a quarter between 1 and 4",
+        query: "SELECT count(*) FROM raw_dot_fares WHERE quarter IS NULL OR quarter NOT BETWEEN 1 AND 4"
+    },
+    {
+        problem: "raw_dot_fares: rows without an airport code",
+        query: `--sql
+            SELECT count(*) FROM raw_dot_fares
+            WHERE airport_1 IS NULL OR airport_1 = '' OR airport_2 IS NULL OR airport_2 = ''`
+    },
+    {
+        problem: "raw_dot_fares: rows without a positive fare, passenger count and distance",
+        query: `--sql
+            SELECT count(*) FROM raw_dot_fares
+            WHERE fare IS NULL OR fare <= 0
+               OR passengers IS NULL OR passengers <= 0
+               OR nsmiles IS NULL OR nsmiles <= 0`
+    },
+    {
+        problem: "raw_dot_fares: airport pairs that appear more than once in a quarter, in either order",
+        query: `--sql
+            SELECT count(*) FROM (
+                SELECT year, quarter
+                FROM raw_dot_fares
+                GROUP BY year, quarter, LEAST(airport_1, airport_2), GREATEST(airport_1, airport_2)
+                HAVING count(*) > 1
+            )`
     }
 ];
 
@@ -80,6 +108,12 @@ export async function validateRawData(
         const rowCount = await readCount(connection, yearQuery);
         if (rowCount === 0) {
             problems.push(`raw_bts_traffic: no rows for ${year}`);
+        }
+
+        const fareQuery = `SELECT count(*) FROM raw_dot_fares WHERE year = ${year}`;
+        const fareCount = await readCount(connection, fareQuery);
+        if (fareCount === 0) {
+            problems.push(`raw_dot_fares: no fares for ${year}`);
         }
     }
 
