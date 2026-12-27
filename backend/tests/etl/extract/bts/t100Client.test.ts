@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
+import { strToU8, zipSync } from "fflate";
 import { t100Config } from "../../../../src/config/sources/t100Config.js";
 import { fetchT100Year } from "../../../../src/etl/extract/bts/t100Client.js";
 
@@ -28,7 +29,7 @@ describe("fetchT100Year", () => {
     });
 
     test("returns the ZIP file unchanged and submits the form for the requested year", async () => {
-        const zipBytes = new Uint8Array([80, 75, 3, 4, 255, 0]);
+        const zipBytes = zipSync({ [t100Config.csvFileName]: strToU8("ORIGIN\nSFO\n") });
         const zipResponse = new Response(zipBytes, {
             headers: { "Content-Type": "application/zip" }
         });
@@ -58,6 +59,16 @@ describe("fetchT100Year", () => {
         mockBts(FORM_PAGE, pageResponse);
 
         await assert.rejects(fetchT100Year(2025), /instead of a ZIP file/);
+    });
+
+    test("fails when the ZIP file is damaged", async () => {
+        const zipBytes = zipSync({ [t100Config.csvFileName]: strToU8("ORIGIN\nSFO\n") });
+        const damagedResponse = new Response(zipBytes.slice(0, 20), {
+            headers: { "Content-Type": "application/zip" }
+        });
+        mockBts(FORM_PAGE, damagedResponse);
+
+        await assert.rejects(fetchT100Year(2025), /damaged ZIP file/);
     });
 
     test("fails when a hidden field is missing from the form", async () => {
