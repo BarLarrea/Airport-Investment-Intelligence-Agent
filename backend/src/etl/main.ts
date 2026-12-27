@@ -13,6 +13,7 @@ import { loadRawFaaAirports } from "./load/faa/loadRawFaaAirports.js";
 import { loadRawBtsAirports } from "./load/bts/loadRawBtsAirports.js";
 import { loadRawBtsTraffic } from "./load/bts/loadRawBtsTraffic.js";
 import { createAirportCodes } from "./transform/createAirportCodes.js";
+import { createBtsRouteTraffic } from "./transform/createBtsRouteTraffic.js";
 import { createFaaAirports } from "./transform/createFaaAirports.js";
 import { validateRawData } from "./validateRawData.js";
 
@@ -52,6 +53,9 @@ try {
 
     await createAirportCodes(connection);
     await printTable(connection, "airport_codes");
+
+    await createBtsRouteTraffic(connection);
+    await printTable(connection, "bts_route_traffic");
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();
