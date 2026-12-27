@@ -37,6 +37,27 @@ const checks = [
                OR SEATS IS NULL OR SEATS < 0
                OR PASSENGERS IS NULL OR PASSENGERS < 0
                OR DISTANCE IS NULL OR DISTANCE < 0`
+    },
+    {
+        problem: "raw_bts_on_time: flights whose date is not in the month of their file",
+        query: `--sql
+            SELECT count(*) FROM raw_bts_on_time
+            WHERE STRFTIME(TRY_STRPTIME(FL_DATE, '%m/%d/%Y %I:%M:%S %p'), '%Y-%m')
+                  IS DISTINCT FROM FILE_MONTH`
+    },
+    {
+        problem: "raw_bts_on_time: flights without an origin or destination code",
+        query: `--sql
+            SELECT count(*) FROM raw_bts_on_time
+            WHERE ORIGIN IS NULL OR ORIGIN = '' OR DEST IS NULL OR DEST = ''`
+    },
+    {
+        problem: "raw_bts_on_time: flights without a scheduled departure time",
+        query: "SELECT count(*) FROM raw_bts_on_time WHERE CRS_DEP_TIME IS NULL OR CRS_DEP_TIME = ''"
+    },
+    {
+        problem: "raw_bts_on_time: flights that BTS marks as duplicates",
+        query: "SELECT count(*) FROM raw_bts_on_time WHERE DUP IS DISTINCT FROM 'N'"
     }
 ];
 
@@ -59,6 +80,14 @@ export async function validateRawData(
         const rowCount = await readCount(connection, yearQuery);
         if (rowCount === 0) {
             problems.push(`raw_bts_traffic: no rows for ${year}`);
+        }
+    }
+
+    for (const yearMonth of businessConfig.onTimeMonths) {
+        const monthQuery = `SELECT count(*) FROM raw_bts_on_time WHERE FILE_MONTH = '${yearMonth}'`;
+        const rowCount = await readCount(connection, monthQuery);
+        if (rowCount === 0) {
+            problems.push(`raw_bts_on_time: no flights for ${yearMonth}`);
         }
     }
 
