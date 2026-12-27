@@ -12,6 +12,7 @@ import { fetchT100Year } from "./extract/bts/t100Client.js";
 import { loadRawFaaAirports } from "./load/faa/loadRawFaaAirports.js";
 import { loadRawBtsAirports } from "./load/bts/loadRawBtsAirports.js";
 import { loadRawBtsTraffic } from "./load/bts/loadRawBtsTraffic.js";
+import { createAirportCodes } from "./transform/createAirportCodes.js";
 import { createFaaAirports } from "./transform/createFaaAirports.js";
 import { validateRawData } from "./validateRawData.js";
 
@@ -48,6 +49,9 @@ try {
 
     await createFaaAirports(connection);
     await printTable(connection, "faa_airports");
+
+    await createAirportCodes(connection);
+    await printTable(connection, "airport_codes");
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();
