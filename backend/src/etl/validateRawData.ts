@@ -72,6 +72,7 @@ export async function validateRawData(
     if (problems.length > 0) {
         throw new Error(`The raw data is not valid:\n${problems.join("\n")}`);
     }
+    console.log("Validated the raw tables");
 }
 
 /** Runs a query that returns a single count. */
