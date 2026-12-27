@@ -22,5 +22,8 @@ export const btsAirportsConfig = {
     ],
 
     timeoutMs: 60000,
-    rawFile: path.join(appConfig.rawDataDir, "bts", "airports.zip")
+    rawFile: path.join(appConfig.rawDataDir, "bts", "airports.zip"),
+
+    /** Name of the data file inside the ZIP file. */
+    csvFileName: "T_MASTER_CORD.csv"
 };

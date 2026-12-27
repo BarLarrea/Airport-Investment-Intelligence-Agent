@@ -10,6 +10,7 @@ import { fetchAirportsRaw } from "./extract/faaAirportsClient.js";
 import { saveRawFile } from "./extract/rawStore.js";
 import { fetchT100Year } from "./extract/bts/t100Client.js";
 import { loadRawAirports } from "./load/loadRawAirports.js";
+import { loadRawBtsAirports } from "./load/loadRawBtsAirports.js";
 import { loadRawTraffic } from "./load/loadRawTraffic.js";
 import { createAirports } from "./transform/createAirports.js";
 import { validateRawData } from "./validateRawData.js";
@@ -35,6 +36,9 @@ try {
 
     await loadRawAirports(connection);
     await printTable(connection, "raw_airports");
+
+    await loadRawBtsAirports(connection);
+    await printTable(connection, "raw_bts_airports");
 
     await loadRawTraffic(connection);
     await printTable(connection, "raw_traffic");
