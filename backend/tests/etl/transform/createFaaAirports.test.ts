@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DuckDBInstance } from "@duckdb/node-api";
-import { createFaaAirports } from "../src/etl/transform/createFaaAirports.js";
+import { createFaaAirports } from "../../../src/etl/transform/createFaaAirports.js";
 
 test("createFaaAirports renames the columns and converts the use code and the date", async () => {
     const database = await DuckDBInstance.create(":memory:");

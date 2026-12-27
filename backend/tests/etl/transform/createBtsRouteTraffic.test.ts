@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
-import { createBtsRouteTraffic } from "../src/etl/transform/createBtsRouteTraffic.js";
+import { createBtsRouteTraffic } from "../../../src/etl/transform/createBtsRouteTraffic.js";
 
 describe("createBtsRouteTraffic", () => {
     let connection: DuckDBConnection;

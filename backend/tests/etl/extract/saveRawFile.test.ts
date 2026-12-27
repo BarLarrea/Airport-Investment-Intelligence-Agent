@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, test } from "node:test";
-import { saveRawFile } from "../src/etl/extract/saveRawFile.js";
+import { saveRawFile } from "../../../src/etl/extract/saveRawFile.js";
 
 describe("saveRawFile", () => {
     let tempDir = "";
