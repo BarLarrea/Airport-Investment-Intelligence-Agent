@@ -101,5 +101,14 @@ export const businessConfig = {
             operationalPressure: 0.25,
             passengerGrowth: 0.15
         }
+    },
+
+    /** The list of candidates for expansion that answers a question. */
+    expansionCandidates: {
+        /** Departing passengers in a year. In smaller airports a few flights change the whole score. */
+        minPassengers: 100_000,
+
+        /** Number of airports in the answer, when the question does not ask for another number. */
+        defaultLimit: 10
     }
 };
