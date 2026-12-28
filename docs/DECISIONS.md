@@ -136,3 +136,91 @@ Why: A rising fare together with full flights can hint that demand is higher tha
 Rejected: The raw ticket survey (DB1B), about 100 MB for each quarter. Fares inside the score, because many airports have none.
 Limitation: Only routes that touch a city with several airports are included. The table has 160 airports, without Anchorage and with few routes for some others, such as Hartford. The ticket sample grew from 10% to 40% in July 2025, so part of a change across that date may come from the new method. A higher fare can also come from less competition or fewer seats.
 Revisit if: Fares are needed for every airport.
+
+## D-017 · Measure how full the seats are with a saturation score
+
+Date: 2026-12-28
+Decision: The saturation score, from 0 to 100, shows how much demand presses on the seats an airport already offers. It uses scheduled passenger departures in the latest 12 months, October 2025 to September 2026. Each route is scored first, with all its carriers together, from three parts:
+
+| Part | Weight | Calculation |
+| --- | --- | --- |
+| Occupancy | 70% | Passengers divided by seats, for the whole year |
+| Intensity | 25% | 0 in a month with up to 80% occupancy, then 100 × ((occupancy − 80) / 20)², averaged over the months by seats |
+| Persistence | 5% | Share of the 12 months with at least 85% occupancy |
+
+The airport score is the average of its routes, weighted by their seats in the year. The function `calculateSaturation` in `backend/src/metrics/` returns every airport with its score and its three parts, so the agent can explain a result without calculating anything itself. The weights and limits are in `businessConfig`.
+Why: Yearly occupancy alone can hide months in which flights were nearly full. The squared formula gives more meaning to each extra percent as flights get closer to full. Weighting by seats keeps a tiny route with full flights from changing the score of a large airport. Seasonal routes are included, with persistence always out of 12 months.
+Rejected: Weights of 70/20/10. Among airports with at least one million departing passengers, persistence then changed the ranking more than intensity did. With 70/25/5 the order is occupancy, intensity, persistence. Intensity and persistence also measure almost the same thing (correlation 0.96), so persistence gets a small weight. A minimum number of active months for a route, because it would remove seasonal demand. Saving the scores in database tables, because the calculation for all the airports takes less than a tenth of a second, and saved scores could stay out of date after a weight or the data changes.
+Data rules: Flights that land where they took off are left out, because they are not a route: about 587,000 seats with almost no passengers. Occupancy is limited to 100%, because three small routes report slightly more passengers than seats in one month. A destination whose BTS code changed during the year, such as West Palm Beach, stays one route. The ETL stops if a whole month has no scheduled passenger flights.
+Limitation: The weights and limits are business assumptions that can be adjusted. The score does not prove unmet demand or a need to expand: flights can also be full because airlines cut seats. The ranking is close to a ranking by occupancy alone (correlation 0.98). Very small airports can reach the top with a few full routes, so airports should be compared with others of similar size. A month that one airline did not report, such as Air Canada in June 2026, looks like a month without its flights and can slightly lower persistence.
+Revisit if: The weights are calibrated against real expansion projects, or the comparison groups by airport size are decided. Once the agent works, review whether persistence is needed: with 70/30 for occupancy and intensity alone, the top 10 airports stay the same and an airport moves about one place on average.
+
+## D-018 · Separate the chat backend into layers, with the model outside the business logic
+
+Date: 2026-12-28
+Decision: The ETL and the chat server are two separate processes that share only the DuckDB file, and the server only reads it. A question passes through `routes/`, `controllers/`, `agent/` and `agent/tools/`, then `services/`, `metrics/` and `repositories/`. Calls to the model provider are in `clients/`. The model chooses which operation to run and explains the result. The code does all the calculations, and works without the model. The response holds the results of the operations next to the model's text. Each layer has its own folder, even with a single file, and is created only when a feature needs it.
+Why: The numbers and the ranking stay the same for the same data, and can be tested without a model or an API key. The provider can be replaced without touching the calculations. A folder for each layer shows the role of every file from the folder tree alone. Showing the results next to the text lets the analyst check the numbers the model quotes.
+Rejected: Calculating or writing SQL in the model, because the results could change from one answer to the next.
+How we got here: Claude suggested fewer layers, without `repositories/` and `clients/` and with one folder for all the HTTP code. The developer kept them as separate folders, because a clear place for each role makes the project easier to follow, and will merge folders that turn out not to be needed.
+Still open: The tools, the model provider and where the conversation is stored.
+Revisit if: A layer only passes calls on.
+
+## D-019 · Measure operational pressure in minutes, without a combined score yet
+
+Date: 2026-12-28
+Decision: The function `calculateOperationalPressure` in `backend/src/metrics/` returns three measures for every airport, from the on-time flights of the latest 12 months, October 2025 to September 2026:
+
+| Measure | Calculation | Use |
+| --- | --- | --- |
+| Excess taxi time | Minutes above the airport's own baseline, the limit of the fastest 10% of its taxi times. Taxi in and taxi out are measured separately, and each is half of the result | Input for a future score |
+| NAS delay | Minutes of arrival delay caused by the aviation system, divided by all the flights that landed | Input for a future score |
+| Peak load | Excess taxi time in the four busiest hours, compared with the other hours | Explanation only |
+
+The result keeps the numbers behind each measure, such as baselines, flight counts and the busiest hours, so the agent can answer follow-up questions. The scale and weights of a combined score are not decided.
+Why: A plain average taxi time mostly shows how large an airport is, because the way to the runway is longer. Comparing each airport with its own fast trips removes that. NAS delay adds what taxi time does not show, such as flights held back on their way to a busy airport. Peak load shows when the pressure rises: in Los Angeles the excess grows from 5.8 to 8.3 minutes in the busiest hours, and in Santa Ana from 5.4 to 6.1.
+Rejected: Counting NAS delay where the flight took off, which was the first proposal. It puts White Plains and Rochester among the eight highest airports of at least one million departing passengers, but not San Francisco, although flights to San Francisco lose 11.2 minutes on average, the most of all of them. Peak load as part of a score, because the same flights are already counted in the yearly average. The share of late flights, because it includes delays caused by the airline or by an earlier flight.
+Limitation: The data covers domestic flights of the large airlines only. Snow makes some northern airports look busier: Syracuse is 17th of 105 by the yearly average, and 37th by its typical month. NAS delay is reported only for flights that arrive at least 15 minutes late, and part of it can arise on the way or at the other airport. For this reason, a difference of less than one minute in NAS delay between two airports means nothing. None of the measures shows whether more gates or runways would help.
+Revisit if: The combined score is defined, or snow changes the answer to a question about northern airports.
+
+## D-020 · Combine operational pressure into one score
+
+Date: 2026-12-28
+Decision: The operational pressure score, from 0 to 100, combines the measures of D-019. Each part gets points by its minutes: 0 lost minutes are 0 points, and 15 minutes or more are 100 points.
+
+| Part | Weight | What it shows |
+| --- | --- | --- |
+| Taxi out, excess minutes | 35% | Queues before takeoff |
+| Taxi in, excess minutes | 35% | Waiting between landing and the gate |
+| NAS delay, minutes per arrival | 30% | Flights held back on their way to the airport |
+
+The points and the minutes are returned next to the score. The scale and the weights are in `businessConfig`. The comparison of the busiest hours has no weight. It is extra information that lets the agent explain when the pressure rises.
+Why: The assignment asks for a ranking by defined logic, and minutes alone do not rank airports. The three signs get about a third each, which is easy to explain. NAS delay gets the least, because part of it can arise at another airport. It is related to excess taxi time but is not the same (correlation 0.64), so it adds information. BTS counts a flight as late from 15 minutes, so the scale uses a known limit. The score is also different from the saturation score (correlation 0.41), so the two can be used side by side.
+Rejected: 80% taxi and 20% NAS delay, the developer's first idea. NAS delay then had almost no effect, and San Francisco, which has the highest NAS delay of all the large airports, fell from 3rd to 5th place. 60% and 40%, Claude's first proposal, because the developer wanted less weight on the less certain measure. A scale set by the busiest airports, because several of them reached 100 and could not be told apart.
+Limitation: The weights are business assumptions. Among the 105 airports with at least one million departing passengers, the same seven are at the top with 60/40 and 70/30, in a slightly different order, but airports in the middle can move up to 20 places. The score is good for finding airports under pressure, not for small differences between similar ones. The limits of D-019 apply here too.
+Revisit if: The agent works and the weights of all the scores are reviewed.
+
+## D-021 · Measure passenger growth against the year before
+
+Date: 2026-12-28
+Decision: Passenger growth compares the total departing passengers of the latest 12 months (October 2025 to September 2026) with the total of the 12 months before them, for each airport. The change in seats and in flights is returned next to it. Growth is a separate measure, not a part of the saturation score. The change in passengers also becomes a score from 0 to 100: no change is 50 points, and every percent adds or takes away 2 points. Growth of 25% or more is 100, and a decline of 25% or more is 0. The percentage is returned next to the score, and the scale is in `businessConfig`.
+Why: Saturation shows how full the flights are today, but not whether the number of passengers is rising. An airport that added seats and filled them keeps the same occupancy although it grew. Comparing a full year with a full year removes the effect of the seasons. The overall score needs every measure on the same scale. With 25%, only small airports reach 100, while the 105 airports with at least one million departing passengers are spread between 20 and 67 points.
+Rejected: Comparing each month with the month before it, because it measures the seasons: San Francisco had 2.48 million departing passengers in July 2026 and 1.78 million in February. Growth inside the saturation score, because one number would hide the difference between a full airport that grows and a full airport that does not. A scale that starts at 0 points for no change, because 61 of the 105 large airports declined and would all get 0. A limit of 15%, because 50 small airports would get 100. A limit of 50%, because all the large airports would be between 35 and 59 points.
+Limitation: Growth counts passengers who flew, not people who wanted to fly. A weak earlier year looks like growth: Asheville grew by 8.6%, but about 70% of the added passengers come from October alone, because October 2024 was very low, just after Hurricane Helene. An airline that disappears from the data lowers the numbers: Spirit Airlines carried 34 million passengers in the earlier year and does not appear after May 2026. An airport without passengers in the earlier year has no percentage and no score. The limit of 25% is our choice, and growth above it does not add points: 35% and 78% both get 100.
+Revisit if: The agent works and the weights of all the scores are reviewed.
+
+## D-022 · Combine the three scores into one overall score
+
+Date: 2026-12-28
+Decision: The overall score of an airport, from 0 to 100, is a weighted average of its three scores.
+
+| Score | Weight | Real influence on the ranking | What it shows |
+| --- | --- | --- | --- |
+| Saturation (D-017) | 60% | 43% | How full the flights are |
+| Operational pressure (D-020) | 25% | 43% | How many minutes aircraft lose at the airport |
+| Passenger growth (D-021) | 15% | 15% | Whether the number of passengers is rising |
+
+The score does not depend on the size of the airport. It compares each airport with its own seats, taxi times and earlier year.
+Why: The assignment asks for a ranking by defined logic. Expansion makes the most sense where the flights are full and the airport itself is under pressure, so these two should matter equally. The saturation scores of the 105 airports with at least one million departing passengers are close together, from 51 to 69, while operational pressure is spread from 15 to 76. With equal weights, saturation would hardly change the ranking. The real influence is the share of each score in the differences between the overall scores of these airports. Growth gets the least, because it compares only two years and a single event can change it.
+Rejected: 40% saturation, 40% pressure and 20% growth, because pressure then decides 64% of the differences and saturation only 20%. Stretching the saturation scale instead, by starting occupancy at 60%, by a bonus above 90%, or by giving full intensity from 90% or 95%. These add complexity, and the order of the airports by saturation hardly changes.
+Limitation: The weights are business assumptions. Chicago O'Hare is first in all eight weight sets we tested and San Francisco is third in seven of them, but airports in the middle can move up to 22 places compared with the chosen weights. A high score shows a strong need compared with the size of the airport, not how many passengers would benefit: Bangor, with 0.47 million departing passengers, scores 56.7, and Boston, with 21 million, scores 54.9. The number of passengers should be shown next to the score. The score does not include costs or income, so it does not prove that an investment is profitable.
+Revisit if: The agent works and we see whether its answers make sense.
