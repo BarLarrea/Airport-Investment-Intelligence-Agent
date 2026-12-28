@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../src/config/businessConfig.js";
-import { calculateSaturation } from "../../src/metrics/calculateSaturation.js";
+import { businessConfig } from "../../../src/config/businessConfig.js";
+import { calculateSaturation } from "../../../src/metrics/saturation/calculateSaturation.js";
 
 describe("calculateSaturation", () => {
     let connection: DuckDBConnection;
