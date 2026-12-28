@@ -207,3 +207,20 @@ Why: Saturation shows how full the flights are today, but not whether the number
 Rejected: Comparing each month with the month before it, because it measures the seasons: San Francisco had 2.48 million departing passengers in July 2026 and 1.78 million in February. Growth inside the saturation score, because one number would hide the difference between a full airport that grows and a full airport that does not. A scale that starts at 0 points for no change, because 61 of the 105 large airports declined and would all get 0. A limit of 15%, because 50 small airports would get 100. A limit of 50%, because all the large airports would be between 35 and 59 points.
 Limitation: Growth counts passengers who flew, not people who wanted to fly. A weak earlier year looks like growth: Asheville grew by 8.6%, but about 70% of the added passengers come from October alone, because October 2024 was very low, just after Hurricane Helene. An airline that disappears from the data lowers the numbers: Spirit Airlines carried 34 million passengers in the earlier year and does not appear after May 2026. An airport without passengers in the earlier year has no percentage and no score. The limit of 25% is our choice, and growth above it does not add points: 35% and 78% both get 100.
 Revisit if: The agent works and the weights of all the scores are reviewed.
+
+## D-022 · Combine the three scores into one overall score
+
+Date: 2026-12-28
+Decision: The overall score of an airport, from 0 to 100, is a weighted average of its three scores.
+
+| Score | Weight | Real influence on the ranking | What it shows |
+| --- | --- | --- | --- |
+| Saturation (D-017) | 60% | 43% | How full the flights are |
+| Operational pressure (D-020) | 25% | 43% | How many minutes aircraft lose at the airport |
+| Passenger growth (D-021) | 15% | 15% | Whether the number of passengers is rising |
+
+The score does not depend on the size of the airport. It compares each airport with its own seats, taxi times and earlier year.
+Why: The assignment asks for a ranking by defined logic. Expansion makes the most sense where the flights are full and the airport itself is under pressure, so these two should matter equally. The saturation scores of the 105 airports with at least one million departing passengers are close together, from 51 to 69, while operational pressure is spread from 15 to 76. With equal weights, saturation would hardly change the ranking. The real influence is the share of each score in the differences between the overall scores of these airports. Growth gets the least, because it compares only two years and a single event can change it.
+Rejected: 40% saturation, 40% pressure and 20% growth, because pressure then decides 64% of the differences and saturation only 20%. Stretching the saturation scale instead, by starting occupancy at 60%, by a bonus above 90%, or by giving full intensity from 90% or 95%. These add complexity, and the order of the airports by saturation hardly changes.
+Limitation: The weights are business assumptions. Chicago O'Hare is first in all eight weight sets we tested and San Francisco is third in seven of them, but airports in the middle can move up to 22 places compared with the chosen weights. A high score shows a strong need compared with the size of the airport, not how many passengers would benefit: Bangor, with 0.47 million departing passengers, scores 56.7, and Boston, with 21 million, scores 54.9. The number of passengers should be shown next to the score. The score does not include costs or income, so it does not prove that an investment is profitable.
+Revisit if: The agent works and we see whether its answers make sense.

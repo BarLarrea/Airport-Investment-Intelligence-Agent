@@ -86,5 +86,20 @@ export const businessConfig = {
 
         /** Growth, in percent, that gives a score of 100. The same decline gives 0, and no change gives 50. */
         fullScorePercent: 25
+    },
+
+    /** Overall score: the three scores together, for ranking the airports. */
+    overallScore: {
+        months: latestFullYear,
+
+        /**
+         * Share of each score. The shares add up to 1. Saturation has a high share because
+         * its scores are close together, so it would hardly change the ranking otherwise.
+         */
+        weights: {
+            saturation: 0.6,
+            operationalPressure: 0.25,
+            passengerGrowth: 0.15
+        }
     }
 };
