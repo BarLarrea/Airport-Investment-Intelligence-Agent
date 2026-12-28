@@ -14,6 +14,12 @@ const latestFullYear = [
     "2026-09"
 ];
 
+/** The same 12 months, one year earlier. */
+const previousFullYear = latestFullYear.map((yearMonth) => {
+    const [year, month] = yearMonth.split("-");
+    return `${Number(year) - 1}-${month}`;
+});
+
 /** Business settings and analysis policy shared by all data sources. */
 export const businessConfig = {
     /** Calendar years of traffic data the analysis covers. */
@@ -71,5 +77,11 @@ export const businessConfig = {
             taxiOut: 0.35,
             nasDelay: 0.3
         }
+    },
+
+    /** Passenger growth: the latest full year compared with the year before it. */
+    passengerGrowth: {
+        months: latestFullYear,
+        previousMonths: previousFullYear
     }
 };
