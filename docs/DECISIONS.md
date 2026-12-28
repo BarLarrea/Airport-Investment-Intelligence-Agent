@@ -136,3 +136,21 @@ Why: A rising fare together with full flights can hint that demand is higher tha
 Rejected: The raw ticket survey (DB1B), about 100 MB for each quarter. Fares inside the score, because many airports have none.
 Limitation: Only routes that touch a city with several airports are included. The table has 160 airports, without Anchorage and with few routes for some others, such as Hartford. The ticket sample grew from 10% to 40% in July 2025, so part of a change across that date may come from the new method. A higher fare can also come from less competition or fewer seats.
 Revisit if: Fares are needed for every airport.
+
+## D-017 · Measure how full the seats are with a saturation score
+
+Date: 2026-12-28
+Decision: The saturation score, from 0 to 100, shows how much demand presses on the seats an airport already offers. It uses scheduled passenger departures in the latest 12 months, October 2025 to September 2026. Each route is scored first, with all its carriers together, from three parts:
+
+| Part | Weight | Calculation |
+| --- | --- | --- |
+| Occupancy | 70% | Passengers divided by seats, for the whole year |
+| Intensity | 25% | 0 in a month with up to 80% occupancy, then 100 × ((occupancy − 80) / 20)², averaged over the months by seats |
+| Persistence | 5% | Share of the 12 months with at least 85% occupancy |
+
+The airport score is the average of its routes, weighted by their seats in the year. The function `calculateSaturation` in `backend/src/metrics/` returns every airport with its score and its three parts, so the agent can explain a result without calculating anything itself. The weights and limits are in `businessConfig`.
+Why: Yearly occupancy alone can hide months in which flights were nearly full. The squared formula gives more meaning to each extra percent as flights get closer to full. Weighting by seats keeps a tiny route with full flights from changing the score of a large airport. Seasonal routes are included, with persistence always out of 12 months.
+Rejected: Weights of 70/20/10. Among airports with at least one million departing passengers, persistence then changed the ranking more than intensity did. With 70/25/5 the order is occupancy, intensity, persistence. Intensity and persistence also measure almost the same thing (correlation 0.96), so persistence gets a small weight. A minimum number of active months for a route, because it would remove seasonal demand. Saving the scores in database tables, because the calculation for all the airports takes less than a tenth of a second, and saved scores could stay out of date after a weight or the data changes.
+Data rules: Flights that land where they took off are left out, because they are not a route: about 587,000 seats with almost no passengers. Occupancy is limited to 100%, because three small routes report slightly more passengers than seats in one month. A destination whose BTS code changed during the year, such as West Palm Beach, stays one route. The ETL stops if a whole month has no scheduled passenger flights.
+Limitation: The weights and limits are business assumptions that can be adjusted. The score does not prove unmet demand or a need to expand: flights can also be full because airlines cut seats. The ranking is close to a ranking by occupancy alone (correlation 0.98). Very small airports can reach the top with a few full routes, so airports should be compared with others of similar size. A month that one airline did not report, such as Air Canada in June 2026, looks like a month without its flights and can slightly lower persistence.
+Revisit if: The weights are calibrated against real expansion projects, or the comparison groups by airport size are decided.

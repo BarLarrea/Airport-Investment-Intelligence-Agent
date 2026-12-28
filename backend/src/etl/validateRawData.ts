@@ -117,6 +117,17 @@ export async function validateRawData(
         }
     }
 
+    // The saturation score needs scheduled passenger flights (class F) in every month.
+    for (const yearMonth of businessConfig.saturation.months) {
+        const monthQuery = `--sql
+            SELECT count(*) FROM raw_bts_traffic
+            WHERE CLASS = 'F' AND printf('%d-%02d', YEAR, MONTH) = '${yearMonth}'`;
+        const rowCount = await readCount(connection, monthQuery);
+        if (rowCount === 0) {
+            problems.push(`raw_bts_traffic: no scheduled passenger flights for ${yearMonth}`);
+        }
+    }
+
     for (const yearMonth of businessConfig.onTimeMonths) {
         const monthQuery = `SELECT count(*) FROM raw_bts_on_time WHERE FILE_MONTH = '${yearMonth}'`;
         const rowCount = await readCount(connection, monthQuery);

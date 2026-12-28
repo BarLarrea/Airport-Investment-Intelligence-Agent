@@ -8,9 +8,9 @@ describe("validateRawData", () => {
     let connection: DuckDBConnection;
 
     // Every test starts with a new in-memory database that holds valid data:
-    // two airports in each airport list, one traffic row for each
-    // configured year, one flight for each configured on-time month, and one fare
-    // for each configured year.
+    // two airports in each airport list, one traffic row for each configured year
+    // and for each month of the saturation score, one flight for each configured
+    // on-time month, and one fare for each configured year.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -32,6 +32,7 @@ describe("validateRawData", () => {
                 MONTH INTEGER,
                 ORIGIN VARCHAR,
                 DEST VARCHAR,
+                CLASS VARCHAR,
                 DEPARTURES_PERFORMED DOUBLE,
                 SEATS DOUBLE,
                 PASSENGERS DOUBLE,
@@ -39,7 +40,13 @@ describe("validateRawData", () => {
             )`);
         for (const year of businessConfig.trafficYears) {
             await connection.run(
-                `INSERT INTO raw_bts_traffic VALUES (${year}, ${year}, 8, 'SFO', 'LAX', 10, 1500, 1200, 337)`
+                `INSERT INTO raw_bts_traffic VALUES (${year}, ${year}, 1, 'SFO', 'LAX', 'F', 10, 1500, 1200, 337)`
+            );
+        }
+        for (const yearMonth of businessConfig.saturation.months) {
+            const [year, month] = yearMonth.split("-");
+            await connection.run(
+                `INSERT INTO raw_bts_traffic VALUES (${year}, ${year}, ${Number(month)}, 'SFO', 'LAX', 'F', 10, 1500, 1200, 337)`
             );
         }
 
@@ -84,7 +91,7 @@ describe("validateRawData", () => {
     test("reports all the problems in one error", async () => {
         await connection.run("INSERT INTO raw_faa_airports VALUES ('SFO')");
         await connection.run(
-            "UPDATE raw_bts_traffic SET MONTH = 13 WHERE YEAR = 2025"
+            "UPDATE raw_bts_traffic SET MONTH = 13 WHERE YEAR = 2025 AND MONTH = 1"
         );
 
         await assert.rejects(validateRawData(connection), (err: Error) => {
@@ -113,6 +120,17 @@ describe("validateRawData", () => {
         await connection.run("DELETE FROM raw_bts_traffic WHERE FILE_YEAR = 2025");
 
         await assert.rejects(validateRawData(connection), /no rows for 2025/);
+    });
+
+    test("reports a month that has no scheduled passenger flights", async () => {
+        await connection.run(
+            "UPDATE raw_bts_traffic SET CLASS = 'G' WHERE YEAR = 2026 AND MONTH = 8"
+        );
+
+        await assert.rejects(
+            validateRawData(connection),
+            /no scheduled passenger flights for 2026-08/
+        );
     });
 
     test("reports an on-time month that has no flights", async () => {

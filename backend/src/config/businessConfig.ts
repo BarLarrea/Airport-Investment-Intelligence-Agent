@@ -1,27 +1,51 @@
+/** The latest 12 months with full traffic data. All the metrics use the same months. */
+const latestFullYear = [
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06",
+    "2026-07",
+    "2026-08",
+    "2026-09"
+];
+
 /** Business settings and analysis policy shared by all data sources. */
 export const businessConfig = {
     /** Calendar years of traffic data the analysis covers. */
     trafficYears: [2024, 2025, 2026],
 
     /** Months of single-flight data, for delays and congestion: the latest full year of traffic data. */
-    onTimeMonths: [
-        "2025-10",
-        "2025-11",
-        "2025-12",
-        "2026-01",
-        "2026-02",
-        "2026-03",
-        "2026-04",
-        "2026-05",
-        "2026-06",
-        "2026-07",
-        "2026-08",
-        "2026-09"
-    ],
+    onTimeMonths: latestFullYear,
 
     /**
      * Largest difference in latitude and in longitude, in degrees, at which a BTS
      * code and an FAA airport are the same airport. 0.02 degrees is up to 1.4 miles.
      */
-    airportMatchToleranceDegrees: 0.02
+    airportMatchToleranceDegrees: 0.02,
+
+    /** Saturation score: how much of the seat supply is used. All the parts are from 0 to 100. */
+    saturation: {
+        months: latestFullYear,
+
+        /** Share of each part in the score. The shares add up to 1. */
+        weights: {
+            occupancy: 0.7,
+            intensity: 0.25,
+            persistence: 0.05
+        },
+
+        /** Monthly occupancy, in percent, above which the intensity starts to rise from zero. */
+        intensityStartsAt: 80,
+
+        /** 2 makes the intensity rise faster as the flights get closer to full. */
+        intensityExponent: 2,
+
+        /** Monthly occupancy, in percent, from which a month counts as saturated. */
+        saturatedMonthFrom: 85
+    }
 };
