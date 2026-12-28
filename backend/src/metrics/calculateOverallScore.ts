@@ -4,7 +4,6 @@
 // A high score shows a strong need compared with the size of the airport. It does not
 // include costs or income, so it does not prove that an investment is profitable.
 
-import type { DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../config/businessConfig.js";
 import { calculateOperationalPressure } from "./operationalPressure/calculateOperationalPressure.js";
 import { calculatePassengerGrowth } from "./passengerGrowth/calculatePassengerGrowth.js";
@@ -34,14 +33,12 @@ export interface OverallScores {
 }
 
 /** Returns all the airports with scheduled passenger flights, from the highest score to the lowest. */
-export async function calculateOverallScore(
-    connection: DuckDBConnection
-): Promise<OverallScores> {
+export async function calculateOverallScore(): Promise<OverallScores> {
     const { months } = businessConfig.overallScore;
 
-    const saturation = await calculateSaturation(connection);
-    const operationalPressure = await calculateOperationalPressure(connection);
-    const passengerGrowth = await calculatePassengerGrowth(connection);
+    const saturation = await calculateSaturation();
+    const operationalPressure = await calculateOperationalPressure();
+    const passengerGrowth = await calculatePassengerGrowth();
 
     const pressureScores = new Map(
         operationalPressure.airports.map((airport) => [airport.faaCode, airport.score])

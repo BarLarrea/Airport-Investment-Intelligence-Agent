@@ -6,8 +6,8 @@
 // A high score means that the seats on offer are nearly full. It does not prove that
 // more people want to fly, or that the airport needs to expand.
 
-import type { DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../config/businessConfig.js";
+import { getConnection } from "../../database/connection.js";
 import { calculateRouteSaturation, type RouteSaturation } from "./calculateRouteSaturation.js";
 
 /** The saturation score of one airport, with the parts that explain it. All from 0 to 100. */
@@ -23,9 +23,8 @@ export interface AirportSaturation {
 }
 
 /** Returns all the airports with scheduled passenger flights, from the highest score to the lowest. */
-export async function calculateSaturation(
-    connection: DuckDBConnection
-): Promise<AirportSaturation[]> {
+export async function calculateSaturation(): Promise<AirportSaturation[]> {
+    const connection = getConnection();
     const routes = await calculateRouteSaturation(connection);
     const routesByAirport = Map.groupBy(routes, (route) => route.originFaaCode);
 

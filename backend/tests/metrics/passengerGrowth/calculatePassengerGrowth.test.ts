@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { setConnection } from "../../../src/database/connection.js";
 import { calculatePassengerGrowth } from "../../../src/metrics/passengerGrowth/calculatePassengerGrowth.js";
 
 describe("calculatePassengerGrowth", () => {
@@ -10,6 +11,7 @@ describe("calculatePassengerGrowth", () => {
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
+        setConnection(connection);
 
         await connection.run(`--sql
             CREATE TABLE bts_route_traffic (
@@ -53,7 +55,7 @@ describe("calculatePassengerGrowth", () => {
         await addMonth("2025-08", 1000, { seats: 2000, departures: 10 });
         await addMonth("2026-08", 1200, { seats: 2200, departures: 9 });
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.deepEqual(airports, [
             {
                 faaCode: "SFO",
@@ -82,13 +84,13 @@ describe("calculatePassengerGrowth", () => {
             await addMonth("2025-08", 1000);
             await addMonth("2026-08", latest);
 
-            const { airports } = await calculatePassengerGrowth(connection);
+            const { airports } = await calculatePassengerGrowth();
             assert.equal(airports[0]?.score, score);
         });
     }
 
     test("returns the two periods, one year apart", async () => {
-        const growth = await calculatePassengerGrowth(connection);
+        const growth = await calculatePassengerGrowth();
         assert.deepEqual(growth.latestPeriod, { from: "2025-10", to: "2026-09" });
         assert.deepEqual(growth.previousPeriod, { from: "2024-10", to: "2025-09" });
         assert.deepEqual(growth.airports, []);
@@ -102,7 +104,7 @@ describe("calculatePassengerGrowth", () => {
         await addMonth("2026-09", 150);
         await addMonth("2026-10", 9000);
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.deepEqual(airports[0]?.passengers, {
             previousYear: 200,
             latestYear: 300,
@@ -115,7 +117,7 @@ describe("calculatePassengerGrowth", () => {
         await addMonth("2026-08", 600, { dest_bts_code: "BOS" });
         await addMonth("2026-08", 500, { dest_bts_code: "JFK" });
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.equal(airports[0]?.passengers.latestYear, 1100);
         assert.equal(airports[0]?.passengers.growthPercent, 10);
     });
@@ -124,7 +126,7 @@ describe("calculatePassengerGrowth", () => {
         await addMonth("2025-08", 1000, { origin_bts_code: "OLD" });
         await addMonth("2026-08", 1100, { origin_bts_code: "NEW" });
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.equal(airports.length, 1);
         assert.equal(airports[0]?.passengers.growthPercent, 10);
     });
@@ -137,7 +139,7 @@ describe("calculatePassengerGrowth", () => {
         await addMonth("2026-08", 5000, { origin_faa_code: null });
         await addMonth("2026-08", 5000, { seats: 0 });
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.equal(airports.length, 1);
         assert.equal(airports[0]?.passengers.growthPercent, 10);
     });
@@ -145,7 +147,7 @@ describe("calculatePassengerGrowth", () => {
     test("gives no percentage to an airport without a previous year", async () => {
         await addMonth("2026-08", 1000);
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.deepEqual(airports[0]?.passengers, {
             previousYear: 0,
             latestYear: 1000,
@@ -157,7 +159,7 @@ describe("calculatePassengerGrowth", () => {
     test("gives an airport that lost all its flights a decline of 100%", async () => {
         await addMonth("2025-08", 1000);
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         assert.equal(airports[0]?.passengers.latestYear, 0);
         assert.equal(airports[0]?.passengers.growthPercent, -100);
     });
@@ -176,7 +178,7 @@ describe("calculatePassengerGrowth", () => {
             if (latest > 0) await addMonth("2026-08", latest, origin);
         }
 
-        const { airports } = await calculatePassengerGrowth(connection);
+        const { airports } = await calculatePassengerGrowth();
         const codes = airports.map((airport) => airport.faaCode);
         assert.deepEqual(codes, ["TOP", "AAA", "BBB", "OUT", "NEW"]);
     });

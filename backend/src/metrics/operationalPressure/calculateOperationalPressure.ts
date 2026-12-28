@@ -8,8 +8,8 @@
 // A high score does not show what caused the delay, or whether more gates or runways
 // would solve it.
 
-import type { DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../config/businessConfig.js";
+import { getConnection } from "../../database/connection.js";
 import { calculateExcessTaxi, type ExcessTaxi } from "./calculateExcessTaxi.js";
 import { calculateNasDelay, type NasDelay } from "./calculateNasDelay.js";
 import {
@@ -41,11 +41,10 @@ export interface OperationalPressure {
 }
 
 /** Returns all the airports with flights in the on-time data, from the highest score to the lowest. */
-export async function calculateOperationalPressure(
-    connection: DuckDBConnection
-): Promise<OperationalPressure> {
+export async function calculateOperationalPressure(): Promise<OperationalPressure> {
     const { months } = businessConfig.operationalPressure;
 
+    const connection = getConnection();
     const excessTaxi = await calculateExcessTaxi(connection);
     const nasDelay = await calculateNasDelay(connection);
     const peakHoursComparison = await comparePeakHours(connection);

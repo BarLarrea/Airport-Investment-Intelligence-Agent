@@ -6,8 +6,9 @@
 //    The scale is in `businessConfig`.
 // Growth counts people who flew. It does not show how many more wanted to fly.
 
-import { listValue, type DuckDBConnection } from "@duckdb/node-api";
+import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../config/businessConfig.js";
+import { getConnection } from "../../database/connection.js";
 import { passengerGrowthSql } from "./passengerGrowthSql.js";
 
 /** The totals of the two years, and the change between them. */
@@ -46,11 +47,10 @@ interface AirportTotals {
 }
 
 /** Returns all the airports with scheduled passenger flights, from the highest passenger growth to the lowest. */
-export async function calculatePassengerGrowth(
-    connection: DuckDBConnection
-): Promise<PassengerGrowth> {
+export async function calculatePassengerGrowth(): Promise<PassengerGrowth> {
     const { months, previousMonths } = businessConfig.passengerGrowth;
 
+    const connection = getConnection();
     const result = await connection.runAndReadAll(passengerGrowthSql, {
         months: listValue(months),
         previousMonths: listValue(previousMonths)

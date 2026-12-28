@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../src/config/businessConfig.js";
+import { setConnection } from "../../../src/database/connection.js";
 import { calculateOperationalPressure } from "../../../src/metrics/operationalPressure/calculateOperationalPressure.js";
 
 describe("calculateOperationalPressure", () => {
@@ -13,6 +14,7 @@ describe("calculateOperationalPressure", () => {
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
+        setConnection(connection);
 
         await connection.run(`--sql
             CREATE TABLE bts_flights (
@@ -61,14 +63,14 @@ describe("calculateOperationalPressure", () => {
 
     /** Runs the calculation and returns one airport. */
     async function calculateAirport(faaCode: string) {
-        const { airports } = await calculateOperationalPressure(connection);
+        const { airports } = await calculateOperationalPressure();
         const airport = airports.find((candidate) => candidate.faaCode === faaCode);
         assert.ok(airport, `${faaCode} is missing from the result`);
         return airport;
     }
 
     test("returns the period of the data", async () => {
-        const { period } = await calculateOperationalPressure(connection);
+        const { period } = await calculateOperationalPressure();
         assert.deepEqual(period, { from: "2025-10", to: "2026-09" });
     });
 
@@ -122,7 +124,7 @@ describe("calculateOperationalPressure", () => {
             await addAirport("BUR", 2, 2, 2);
             await addFlight({ origin_faa_code: "AAA", dest_faa_code: "XXX" });
 
-            const { airports } = await calculateOperationalPressure(connection);
+            const { airports } = await calculateOperationalPressure();
             const codes = airports.map((airport) => airport.faaCode).filter((code) => code !== "XXX");
             assert.deepEqual(codes, ["LAX", "BUR", "SNA", "AAA"]);
         });

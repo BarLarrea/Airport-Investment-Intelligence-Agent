@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../src/config/businessConfig.js";
+import { setConnection } from "../../src/database/connection.js";
 import { calculateOverallScore } from "../../src/metrics/calculateOverallScore.js";
 
 describe("calculateOverallScore", () => {
@@ -11,6 +12,7 @@ describe("calculateOverallScore", () => {
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
+        setConnection(connection);
 
         await connection.run(`--sql
             CREATE TABLE bts_route_traffic (
@@ -74,7 +76,7 @@ describe("calculateOverallScore", () => {
         await addTraffic("SFO", 2026, 800);
         await addFlights("SFO", 15);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         assert.equal(airports.length, 1);
         const [airport] = airports;
         assert.equal(airport?.faaCode, "SFO");
@@ -100,7 +102,7 @@ describe("calculateOverallScore", () => {
         await addTraffic("HVN", 2025, 800);
         await addTraffic("HVN", 2026, 800);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         assert.equal(airports[0]?.score, null);
         assert.equal(airports[0]?.scoreParts.operationalPressure, null);
         assertClose(airports[0]?.scoreParts.saturation, 56);
@@ -113,7 +115,7 @@ describe("calculateOverallScore", () => {
         await addTraffic("NEW", 2026, 800);
         await addFlights("NEW", 0);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         assert.equal(airports[0]?.score, null);
         assert.equal(airports[0]?.scoreParts.passengerGrowth, null);
         assert.equal(airports[0]?.scoreParts.operationalPressure, 0);
@@ -124,7 +126,7 @@ describe("calculateOverallScore", () => {
     test("gives both reasons when two scores are missing", async () => {
         await addTraffic("NEW", 2026, 800);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         assert.equal(airports[0]?.score, null);
         assert.equal(airports[0]?.missingData.length, 2);
     });
@@ -132,7 +134,7 @@ describe("calculateOverallScore", () => {
     test("leaves out an airport without passenger flights in the latest year", async () => {
         await addTraffic("OLD", 2025, 800);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         assert.deepEqual(airports, []);
     });
 
@@ -142,13 +144,13 @@ describe("calculateOverallScore", () => {
         await addAirport("BBB", 5);
         await addAirport("TOP", 15);
 
-        const { airports } = await calculateOverallScore(connection);
+        const { airports } = await calculateOverallScore();
         const codes = airports.map((airport) => airport.faaCode);
         assert.deepEqual(codes, ["TOP", "BBB", "CCC", "AAA"]);
     });
 
     test("returns the period of the data", async () => {
-        const { period } = await calculateOverallScore(connection);
+        const { period } = await calculateOverallScore();
         assert.deepEqual(period, { from: "2025-10", to: "2026-09" });
     });
 
