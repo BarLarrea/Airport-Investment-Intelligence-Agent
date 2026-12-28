@@ -164,3 +164,20 @@ Rejected: Calculating or writing SQL in the model, because the results could cha
 How we got here: Claude suggested fewer layers, without `repositories/` and `clients/` and with one folder for all the HTTP code. The developer kept them as separate folders, because a clear place for each role makes the project easier to follow, and will merge folders that turn out not to be needed.
 Still open: The tools, the model provider and where the conversation is stored.
 Revisit if: A layer only passes calls on.
+
+## D-019 · Measure operational pressure in minutes, without a combined score yet
+
+Date: 2026-12-28
+Decision: The function `calculateOperationalPressure` in `backend/src/metrics/` returns three measures for every airport, from the on-time flights of the latest 12 months, October 2025 to September 2026:
+
+| Measure | Calculation | Use |
+| --- | --- | --- |
+| Excess taxi time | Minutes above the airport's own baseline, the limit of the fastest 10% of its taxi times. Taxi in and taxi out are measured separately, and each is half of the result | Input for a future score |
+| NAS delay | Minutes of arrival delay caused by the aviation system, divided by all the flights that landed | Input for a future score |
+| Peak load | Excess taxi time in the four busiest hours, compared with the other hours | Explanation only |
+
+The result keeps the numbers behind each measure, such as baselines, flight counts and the busiest hours, so the agent can answer follow-up questions. The scale and weights of a combined score are not decided.
+Why: A plain average taxi time mostly shows how large an airport is, because the way to the runway is longer. Comparing each airport with its own fast trips removes that. NAS delay adds what taxi time does not show, such as flights held back on their way to a busy airport. Peak load shows when the pressure rises: in Los Angeles the excess grows from 5.8 to 8.3 minutes in the busiest hours, and in Santa Ana from 5.4 to 6.1.
+Rejected: Counting NAS delay where the flight took off, which was the first proposal. It puts White Plains and Rochester among the eight highest airports of at least one million departing passengers, but not San Francisco, although flights to San Francisco lose 11.2 minutes on average, the most of all of them. Peak load as part of a score, because the same flights are already counted in the yearly average. The share of late flights, because it includes delays caused by the airline or by an earlier flight.
+Limitation: The data covers domestic flights of the large airlines only. Snow makes some northern airports look busier: Syracuse is 17th of 105 by the yearly average, and 37th by its typical month. NAS delay is reported only for flights that arrive at least 15 minutes late, and part of it can arise on the way or at the other airport. For this reason, a difference of less than one minute in NAS delay between two airports means nothing. None of the measures shows whether more gates or runways would help.
+Revisit if: The combined score is defined, or snow changes the answer to a question about northern airports.

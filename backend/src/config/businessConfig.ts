@@ -47,5 +47,19 @@ export const businessConfig = {
 
         /** Monthly occupancy, in percent, from which a month counts as saturated. */
         saturatedMonthFrom: 85
+    },
+
+    /** Operational pressure: minutes that aircraft lose at an airport. There is no combined score yet. */
+    operationalPressure: {
+        months: latestFullYear,
+
+        /** The taxi time when the way is nearly free: the limit of the fastest 10% of the flights. */
+        baselinePercentile: 0.1,
+
+        /** Number of busiest hours of the day that are compared with the other hours. */
+        peakHourCount: 4,
+
+        /** Arrival delay, in minutes, from which airlines report the causes of the delay to BTS. */
+        delayCauseFrom: 15
     }
 };
