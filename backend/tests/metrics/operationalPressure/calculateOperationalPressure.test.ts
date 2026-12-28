@@ -72,6 +72,62 @@ describe("calculateOperationalPressure", () => {
         assert.deepEqual(period, { from: "2025-10", to: "2026-09" });
     });
 
+    describe("score", () => {
+        /** Adds two departures and two arrivals at an airport. One of each is late by the given minutes. */
+        async function addAirport(faaCode: string, taxiOut: number, taxiIn: number, nasDelay: number) {
+            const departure = { origin_faa_code: faaCode, dest_faa_code: "XXX" };
+            await addFlight({ ...departure, taxi_out_minutes: 10 });
+            await addFlight({ ...departure, taxi_out_minutes: 10 + taxiOut });
+            const arrival = { origin_faa_code: "XXX", dest_faa_code: faaCode };
+            await addFlight({ ...arrival, taxi_in_minutes: 4 });
+            await addFlight({
+                ...arrival,
+                taxi_in_minutes: 4 + taxiIn,
+                arrival_delay_minutes: 60,
+                air_system_delay_minutes: nasDelay
+            });
+        }
+
+        test("combines taxi in, taxi out and NAS delay by their weights", async () => {
+            // On average 7.5, 3 and 4.5 minutes, out of the 15 minutes that give 100 points.
+            await addAirport("SFO", 15, 6, 9);
+
+            const { score, scoreParts } = await calculateAirport("SFO");
+            assert.deepEqual(scoreParts, { taxiOut: 50, taxiIn: 20, nasDelay: 30 });
+            // 0.35 * 50 + 0.35 * 20 + 0.3 * 30
+            assert.ok(score !== null && Math.abs(score - 33.5) < 0.0001);
+        });
+
+        test("is 0 when no time is lost, and at most 100", async () => {
+            await addAirport("SNA", 0, 0, 0);
+            await addAirport("ORD", 200, 200, 200);
+
+            const sna = await calculateAirport("SNA");
+            const ord = await calculateAirport("ORD");
+            assert.equal(sna.score, 0);
+            assert.ok(ord.score !== null && Math.abs(ord.score - 100) < 0.0001);
+        });
+
+        test("is missing when a direction has no flights", async () => {
+            await addFlight();
+
+            const { score, scoreParts } = await calculateAirport("SFO");
+            assert.equal(score, null);
+            assert.equal(scoreParts, null);
+        });
+
+        test("orders the airports from the highest score, and those without a score last", async () => {
+            await addAirport("SNA", 2, 2, 2);
+            await addAirport("LAX", 8, 8, 8);
+            await addAirport("BUR", 2, 2, 2);
+            await addFlight({ origin_faa_code: "AAA", dest_faa_code: "XXX" });
+
+            const { airports } = await calculateOperationalPressure(connection);
+            const codes = airports.map((airport) => airport.faaCode).filter((code) => code !== "XXX");
+            assert.deepEqual(codes, ["LAX", "BUR", "SNA", "AAA"]);
+        });
+    });
+
     describe("excess taxi time", () => {
         test("gives each direction half of the result, also with a different number of flights", async () => {
             // Three departures from SFO: 0, 0 and 9 minutes above the fastest, 3 on average.
@@ -84,9 +140,9 @@ describe("calculateOperationalPressure", () => {
 
             const { excessTaxi } = await calculateAirport("SFO");
             assert.deepEqual(excessTaxi, {
-                taxiOut: { baselineMinutes: 10, excessMinutes: 3, movements: 3 },
-                taxiIn: { baselineMinutes: 4, excessMinutes: 1, movements: 2 },
-                excessMinutes: 2
+                taxiOut: { baselineMinutes: 10, excessMinutes: 3, flights: 3 },
+                taxiIn: { baselineMinutes: 4, excessMinutes: 1, flights: 2 },
+                averageExcessMinutes: 2
             });
         });
 
@@ -113,7 +169,7 @@ describe("calculateOperationalPressure", () => {
             assert.deepEqual(excessTaxi.taxiOut, {
                 baselineMinutes: 15,
                 excessMinutes: 0,
-                movements: 1
+                flights: 1
             });
         });
 
@@ -123,7 +179,7 @@ describe("calculateOperationalPressure", () => {
 
             const sfo = await calculateAirport("SFO");
             const lax = await calculateAirport("LAX");
-            assert.equal(sfo.excessTaxi.taxiOut?.movements, 2);
+            assert.equal(sfo.excessTaxi.taxiOut?.flights, 2);
             assert.equal(lax.excessTaxi.taxiIn, null);
         });
 
@@ -131,11 +187,11 @@ describe("calculateOperationalPressure", () => {
             await addFlight();
 
             const { excessTaxi, peakHoursComparison } = await calculateAirport("SFO");
-            assert.equal(excessTaxi.taxiOut?.movements, 1);
+            assert.equal(excessTaxi.taxiOut?.flights, 1);
             assert.equal(excessTaxi.taxiIn, null);
-            assert.equal(excessTaxi.excessMinutes, null);
-            assert.equal(peakHoursComparison.peak.excessMinutes, null);
-            assert.equal(peakHoursComparison.extraMinutes, null);
+            assert.equal(excessTaxi.averageExcessMinutes, null);
+            assert.equal(peakHoursComparison.peakHoursTaxi.averageExcessMinutes, null);
+            assert.equal(peakHoursComparison.extraMinutesInPeakHours, null);
         });
     });
 
@@ -200,17 +256,17 @@ describe("calculateOperationalPressure", () => {
 
             // The baselines are 10 and 4. At 9:00 the excess is 10 and 4, and later 1 and 0.
             const { peakHoursComparison } = await calculateAirport("SFO");
-            assert.deepEqual(peakHoursComparison.peakHours, [{ hour: 9, scheduledFlights: 4 }]);
-            assert.deepEqual(peakHoursComparison.peak, {
+            assert.deepEqual(peakHoursComparison.peakHours, [{ hour: 9, scheduledFlightsPerYear: 4 }]);
+            assert.deepEqual(peakHoursComparison.peakHoursTaxi, {
                 taxiOutExcessMinutes: 10,
                 taxiInExcessMinutes: 4,
-                taxiOutMovements: 2,
-                taxiInMovements: 2,
-                excessMinutes: 7
+                taxiOutFlights: 2,
+                taxiInFlights: 2,
+                averageExcessMinutes: 7
             });
-            assert.equal(peakHoursComparison.offPeak.excessMinutes, 0.5);
-            assert.equal(peakHoursComparison.extraMinutes, 6.5);
-            assert.equal(peakHoursComparison.percentChange, 1300);
+            assert.equal(peakHoursComparison.otherHoursTaxi.averageExcessMinutes, 0.5);
+            assert.equal(peakHoursComparison.extraMinutesInPeakHours, 6.5);
+            assert.equal(peakHoursComparison.extraPercentInPeakHours, 1300);
         });
 
         test("keeps a negative result when the busiest hours are faster", async () => {
@@ -220,8 +276,8 @@ describe("calculateOperationalPressure", () => {
             await addHour(14, 14, 4);
 
             const { peakHoursComparison } = await calculateAirport("SFO");
-            assert.equal(peakHoursComparison.extraMinutes, -2);
-            assert.equal(peakHoursComparison.percentChange, -100);
+            assert.equal(peakHoursComparison.extraMinutesInPeakHours, -2);
+            assert.equal(peakHoursComparison.extraPercentInPeakHours, -100);
         });
 
         test("has no percentage when the other hours have no excess time", async () => {
@@ -231,8 +287,8 @@ describe("calculateOperationalPressure", () => {
             await addHour(14, 10, 4);
 
             const { peakHoursComparison } = await calculateAirport("SFO");
-            assert.equal(peakHoursComparison.extraMinutes, 1);
-            assert.equal(peakHoursComparison.percentChange, null);
+            assert.equal(peakHoursComparison.extraMinutesInPeakHours, 1);
+            assert.equal(peakHoursComparison.extraPercentInPeakHours, null);
         });
 
         test("chooses the earlier hours when several are equally busy", async () => {
@@ -252,8 +308,8 @@ describe("calculateOperationalPressure", () => {
             await addHour(14, 10, 4, { is_diverted: true });
 
             const { peakHoursComparison } = await calculateAirport("SFO");
-            assert.deepEqual(peakHoursComparison.peakHours, [{ hour: 14, scheduledFlights: 4 }]);
-            assert.equal(peakHoursComparison.peak.taxiOutMovements, 0);
+            assert.deepEqual(peakHoursComparison.peakHours, [{ hour: 14, scheduledFlightsPerYear: 4 }]);
+            assert.equal(peakHoursComparison.peakHoursTaxi.taxiOutFlights, 0);
         });
 
         test("leaves a flight without a scheduled time out of the hours only", async () => {
@@ -261,8 +317,8 @@ describe("calculateOperationalPressure", () => {
             await addFlight();
 
             const { excessTaxi, peakHoursComparison } = await calculateAirport("SFO");
-            assert.equal(excessTaxi.taxiOut?.movements, 2);
-            assert.equal(peakHoursComparison.peak.taxiOutMovements + peakHoursComparison.offPeak.taxiOutMovements, 1);
+            assert.equal(excessTaxi.taxiOut?.flights, 2);
+            assert.equal(peakHoursComparison.peakHoursTaxi.taxiOutFlights + peakHoursComparison.otherHoursTaxi.taxiOutFlights, 1);
         });
 
         test("does not change the other measures when the number of busiest hours changes", async () => {
@@ -273,6 +329,7 @@ describe("calculateOperationalPressure", () => {
 
             settings.peakHourCount = 1;
             const after = await calculateAirport("SFO");
+            assert.equal(after.score, before.score);
             assert.deepEqual(after.excessTaxi, before.excessTaxi);
             assert.deepEqual(after.nasDelay, before.nasDelay);
             assert.notDeepEqual(after.peakHoursComparison, before.peakHoursComparison);

@@ -49,7 +49,7 @@ export const businessConfig = {
         saturatedMonthFrom: 85
     },
 
-    /** Operational pressure: minutes that aircraft lose at an airport. There is no combined score yet. */
+    /** Operational pressure: minutes that aircraft lose at an airport, and a score from 0 to 100. */
     operationalPressure: {
         months: latestFullYear,
 
@@ -60,6 +60,16 @@ export const businessConfig = {
         peakHourCount: 4,
 
         /** Arrival delay, in minutes, from which airlines report the causes of the delay to BTS. */
-        delayCauseFrom: 15
+        delayCauseFrom: 15,
+
+        /** Lost minutes that give a part of the score 100 points. BTS counts a flight as late from 15. */
+        fullScoreMinutes: 15,
+
+        /** Share of each part in the score. The shares add up to 1. */
+        weights: {
+            taxiIn: 0.35,
+            taxiOut: 0.35,
+            nasDelay: 0.3
+        }
     }
 };

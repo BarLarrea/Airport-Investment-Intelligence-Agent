@@ -10,19 +10,21 @@ import { peakHoursSql } from "./peakHoursSql.js";
 export interface TaxiHours {
     taxiInExcessMinutes: number | null;
     taxiOutExcessMinutes: number | null;
-    taxiInMovements: number;
-    taxiOutMovements: number;
+    taxiInFlights: number;
+    taxiOutFlights: number;
     /** Average of the two directions, or null when one is missing. */
-    excessMinutes: number | null;
+    averageExcessMinutes: number | null;
 }
 
 export interface PeakHoursComparison {
     /** The busiest hours, from the earliest. Hour 8 is 08:00 to 08:59 local time. */
-    peakHours: { hour: number; scheduledFlights: number }[];
-    peak: TaxiHours;
-    offPeak: TaxiHours;
-    extraMinutes: number | null;
-    percentChange: number | null;
+    peakHours: { hour: number; scheduledFlightsPerYear: number }[];
+    peakHoursTaxi: TaxiHours;
+    otherHoursTaxi: TaxiHours;
+    /** Average excess in the peak hours minus the average in the other hours. */
+    extraMinutesInPeakHours: number | null;
+    /** The same difference, in percent of the other hours. */
+    extraPercentInPeakHours: number | null;
 }
 
 /** Returns the busiest hours of every airport and their excess taxi time, by its FAA code. */
@@ -40,22 +42,22 @@ export async function comparePeakHours(
     for (const row of result.getRowObjectsJson() as any[]) {
         airports.set(row.faa_code, {
             peakHours: row.peak_hours,
-            peak: {
+            peakHoursTaxi: {
                 taxiInExcessMinutes: row.peak_in_excess,
                 taxiOutExcessMinutes: row.peak_out_excess,
-                taxiInMovements: row.peak_in_movements,
-                taxiOutMovements: row.peak_out_movements,
-                excessMinutes: row.peak_excess
+                taxiInFlights: row.peak_in_movements,
+                taxiOutFlights: row.peak_out_movements,
+                averageExcessMinutes: row.peak_excess
             },
-            offPeak: {
+            otherHoursTaxi: {
                 taxiInExcessMinutes: row.other_in_excess,
                 taxiOutExcessMinutes: row.other_out_excess,
-                taxiInMovements: row.other_in_movements,
-                taxiOutMovements: row.other_out_movements,
-                excessMinutes: row.other_excess
+                taxiInFlights: row.other_in_movements,
+                taxiOutFlights: row.other_out_movements,
+                averageExcessMinutes: row.other_excess
             },
-            extraMinutes: row.extra_minutes,
-            percentChange: row.percent_change
+            extraMinutesInPeakHours: row.extra_minutes,
+            extraPercentInPeakHours: row.percent_change
         });
     }
     return airports;

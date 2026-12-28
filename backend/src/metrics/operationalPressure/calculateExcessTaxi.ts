@@ -10,7 +10,7 @@ import { excessTaxiSql } from "./excessTaxiSql.js";
 export interface TaxiDirection {
     baselineMinutes: number;
     excessMinutes: number;
-    movements: number;
+    flights: number;
 }
 
 export interface ExcessTaxi {
@@ -18,7 +18,7 @@ export interface ExcessTaxi {
     taxiIn: TaxiDirection | null;
     taxiOut: TaxiDirection | null;
     /** Average of the two directions, or null when one is missing. */
-    excessMinutes: number | null;
+    averageExcessMinutes: number | null;
 }
 
 /** Returns the excess taxi time of every airport, by its FAA code. */
@@ -37,17 +37,17 @@ export async function calculateExcessTaxi(
         const taxiIn = {
             baselineMinutes: row.in_baseline,
             excessMinutes: row.in_excess,
-            movements: row.in_movements
+            flights: row.in_movements
         };
         const taxiOut = {
             baselineMinutes: row.out_baseline,
             excessMinutes: row.out_excess,
-            movements: row.out_movements
+            flights: row.out_movements
         };
         airports.set(row.faa_code, {
-            taxiIn: taxiIn.movements > 0 ? taxiIn : null,
-            taxiOut: taxiOut.movements > 0 ? taxiOut : null,
-            excessMinutes: row.excess
+            taxiIn: taxiIn.flights > 0 ? taxiIn : null,
+            taxiOut: taxiOut.flights > 0 ? taxiOut : null,
+            averageExcessMinutes: row.excess
         });
     }
     return airports;

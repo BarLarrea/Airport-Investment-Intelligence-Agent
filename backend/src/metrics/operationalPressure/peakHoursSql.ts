@@ -31,7 +31,7 @@ export const peakHoursSql = `--sql
     peak_hours AS (
         SELECT
             faa_code,
-            LIST({'hour': CAST(hour AS INTEGER), 'scheduledFlights': flight_count} ORDER BY hour) AS peak_hours
+            LIST({'hour': CAST(hour AS INTEGER), 'scheduledFlightsPerYear': flight_count} ORDER BY hour) AS peak_hours
         FROM hours
         WHERE is_peak
         GROUP BY faa_code

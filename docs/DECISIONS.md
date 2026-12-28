@@ -181,3 +181,20 @@ Why: A plain average taxi time mostly shows how large an airport is, because the
 Rejected: Counting NAS delay where the flight took off, which was the first proposal. It puts White Plains and Rochester among the eight highest airports of at least one million departing passengers, but not San Francisco, although flights to San Francisco lose 11.2 minutes on average, the most of all of them. Peak load as part of a score, because the same flights are already counted in the yearly average. The share of late flights, because it includes delays caused by the airline or by an earlier flight.
 Limitation: The data covers domestic flights of the large airlines only. Snow makes some northern airports look busier: Syracuse is 17th of 105 by the yearly average, and 37th by its typical month. NAS delay is reported only for flights that arrive at least 15 minutes late, and part of it can arise on the way or at the other airport. For this reason, a difference of less than one minute in NAS delay between two airports means nothing. None of the measures shows whether more gates or runways would help.
 Revisit if: The combined score is defined, or snow changes the answer to a question about northern airports.
+
+## D-020 · Combine operational pressure into one score
+
+Date: 2026-12-28
+Decision: The operational pressure score, from 0 to 100, combines the measures of D-019. Each part gets points by its minutes: 0 lost minutes are 0 points, and 15 minutes or more are 100 points.
+
+| Part | Weight | What it shows |
+| --- | --- | --- |
+| Taxi out, excess minutes | 35% | Queues before takeoff |
+| Taxi in, excess minutes | 35% | Waiting between landing and the gate |
+| NAS delay, minutes per arrival | 30% | Flights held back on their way to the airport |
+
+The points and the minutes are returned next to the score. The scale and the weights are in `businessConfig`. The comparison of the busiest hours has no weight. It is extra information that lets the agent explain when the pressure rises.
+Why: The assignment asks for a ranking by defined logic, and minutes alone do not rank airports. The three signs get about a third each, which is easy to explain. NAS delay gets the least, because part of it can arise at another airport. It is related to excess taxi time but is not the same (correlation 0.64), so it adds information. BTS counts a flight as late from 15 minutes, so the scale uses a known limit. The score is also different from the saturation score (correlation 0.41), so the two can be used side by side.
+Rejected: 80% taxi and 20% NAS delay, the developer's first idea. NAS delay then had almost no effect, and San Francisco, which has the highest NAS delay of all the large airports, fell from 3rd to 5th place. 60% and 40%, Claude's first proposal, because the developer wanted less weight on the less certain measure. A scale set by the busiest airports, because several of them reached 100 and could not be told apart.
+Limitation: The weights are business assumptions. Among the 105 airports with at least one million departing passengers, the same seven are at the top with 60/40 and 70/30, in a slightly different order, but airports in the middle can move up to 20 places. The score is good for finding airports under pressure, not for small differences between similar ones. The limits of D-019 apply here too.
+Revisit if: The agent works and the weights of all the scores are reviewed.
