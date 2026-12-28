@@ -57,12 +57,35 @@ describe("calculatePassengerGrowth", () => {
         assert.deepEqual(airports, [
             {
                 faaCode: "SFO",
+                score: 90,
                 passengers: { previousYear: 1000, latestYear: 1200, growthPercent: 20 },
                 seats: { previousYear: 2000, latestYear: 2200, growthPercent: 10 },
                 flights: { previousYear: 10, latestYear: 9, growthPercent: -10 }
             }
         ]);
     });
+
+    // Each line: passengers in the latest year, after 1,000 in the previous year, and the score.
+    const scoreCases = [
+        { latest: 0, score: 0 },
+        { latest: 700, score: 0 },
+        { latest: 750, score: 0 },
+        { latest: 900, score: 30 },
+        { latest: 1000, score: 50 },
+        { latest: 1010, score: 52 },
+        { latest: 1100, score: 70 },
+        { latest: 1250, score: 100 },
+        { latest: 1500, score: 100 }
+    ];
+    for (const { latest, score } of scoreCases) {
+        test(`gives a change from 1000 to ${latest} passengers a score of ${score}`, async () => {
+            await addMonth("2025-08", 1000);
+            await addMonth("2026-08", latest);
+
+            const { airports } = await calculatePassengerGrowth(connection);
+            assert.equal(airports[0]?.score, score);
+        });
+    }
 
     test("returns the two periods, one year apart", async () => {
         const growth = await calculatePassengerGrowth(connection);
@@ -128,6 +151,7 @@ describe("calculatePassengerGrowth", () => {
             latestYear: 1000,
             growthPercent: null
         });
+        assert.equal(airports[0]?.score, null);
     });
 
     test("gives an airport that lost all its flights a decline of 100%", async () => {

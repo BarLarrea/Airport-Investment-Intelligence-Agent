@@ -2,6 +2,8 @@
 // 1. Sums the departing passengers, seats and flights of the latest 12 months, and of
 //    the same 12 months one year earlier.
 // 2. Calculates the change of each one, in percent.
+// 3. Turns the change in passengers into a score from 0 to 100, where 50 is no change.
+//    The scale is in `businessConfig`.
 // Growth counts people who flew. It does not show how many more wanted to fly.
 
 import { listValue, type DuckDBConnection } from "@duckdb/node-api";
@@ -16,8 +18,11 @@ export interface YearlyChange {
     growthPercent: number | null;
 }
 
+/** The score of one airport, with the changes that explain it. */
 export interface AirportGrowth {
     faaCode: string;
+    /** From 0 to 100, or null when there were no passengers in the previous year. */
+    score: number | null;
     passengers: YearlyChange;
     seats: YearlyChange;
     flights: YearlyChange;
@@ -52,12 +57,16 @@ export async function calculatePassengerGrowth(
     });
     const rows = result.getRowObjectsJson() as unknown as AirportTotals[];
 
-    const airports = rows.map((row) => ({
-        faaCode: row.faaCode,
-        passengers: compareYears(row.previousPassengers, row.latestPassengers),
-        seats: compareYears(row.previousSeats, row.latestSeats),
-        flights: compareYears(row.previousFlights, row.latestFlights)
-    }));
+    const airports = rows.map((row) => {
+        const passengers = compareYears(row.previousPassengers, row.latestPassengers);
+        return {
+            faaCode: row.faaCode,
+            score: toScore(passengers.growthPercent),
+            passengers,
+            seats: compareYears(row.previousSeats, row.latestSeats),
+            flights: compareYears(row.previousFlights, row.latestFlights)
+        };
+    });
     airports.sort(compareByGrowth);
 
     return {
@@ -71,6 +80,16 @@ function compareYears(previousYear: number, latestYear: number): YearlyChange {
     const growthPercent =
         previousYear === 0 ? null : (100 * (latestYear - previousYear)) / previousYear;
     return { previousYear, latestYear, growthPercent };
+}
+
+/** No change is 50 points. Growth adds points and a decline takes them away, at the same rate. */
+function toScore(growthPercent: number | null): number | null {
+    if (growthPercent === null) {
+        return null;
+    }
+    const { fullScorePercent } = businessConfig.passengerGrowth;
+    const score = 50 + (50 * growthPercent) / fullScorePercent;
+    return Math.min(100, Math.max(0, score));
 }
 
 /** Airports without a growth percentage are last. The same growth is ordered by the airport code. */

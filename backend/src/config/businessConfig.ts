@@ -82,6 +82,9 @@ export const businessConfig = {
     /** Passenger growth: the latest full year compared with the year before it. */
     passengerGrowth: {
         months: latestFullYear,
-        previousMonths: previousFullYear
+        previousMonths: previousFullYear,
+
+        /** Growth, in percent, that gives a score of 100. The same decline gives 0, and no change gives 50. */
+        fullScorePercent: 25
     }
 };
