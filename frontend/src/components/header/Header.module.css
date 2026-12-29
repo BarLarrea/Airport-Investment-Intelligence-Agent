@@ -1,0 +1,35 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    /* The same height with and without the button, so the page does not jump. */
+    min-height: 3.75rem;
+    padding: 0 var(--page-gutter);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.product {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.logo {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+}
+
+/* On a narrow screen the button shows only its icon. Screen readers still read the text. */
+@media (max-width: 36rem) {
+    .header button span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}

@@ -1,0 +1,11 @@
+/* The header and the message box stay in place, and only the conversation scrolls. */
+.page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100dvh;
+}
+
+.content {
+    overflow-y: auto;
+    scrollbar-gutter: stable both-edges;
+}

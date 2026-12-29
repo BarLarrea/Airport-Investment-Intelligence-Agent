@@ -1,0 +1,17 @@
+.message {
+    align-self: flex-end;
+    max-width: 85%;
+    padding: 0.625rem 1rem;
+    border-radius: var(--radius-large);
+    background: var(--color-tint);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    /* Space above the question when the page scrolls to it. */
+    scroll-margin-top: 1.5rem;
+}
+
+/* A new question starts a new part of the conversation. */
+.message:not(:first-child) {
+    margin-top: 1rem;
+}
