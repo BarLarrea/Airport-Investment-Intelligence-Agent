@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DuckDBInstance } from "@duckdb/node-api";
-import { setConnection } from "../../../src/database/connection.js";
-import { findAirports } from "../../../src/analytics/repositories/airportRepository.js";
+import { setConnection } from "../../src/database/connection.js";
+import { findAirports } from "../../src/database/airportRepository.js";
 
 test("findAirports returns the details of every airport, in the order of the codes", async () => {
     const database = await DuckDBInstance.create(":memory:");

@@ -14,7 +14,7 @@ import { calculateSizeGroup, type SizeGroup } from "../metrics/calculateSizeGrou
 import {
     findAirports,
     type Airport
-} from "../repositories/airportRepository.js";
+} from "../../database/airportRepository.js";
 import { roundNumbers } from "./roundNumbers.js";
 
 export interface CandidateSearch {

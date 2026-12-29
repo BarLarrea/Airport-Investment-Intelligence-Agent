@@ -1,4 +1,4 @@
-// Holds the one connection to the DuckDB file. Only `repositories/` and `metrics/` use it.
+// Holds the one connection to the DuckDB file. Only the repositories and `metrics/` use it.
 // The ETL opens its own connection, because it writes to the file.
 
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";

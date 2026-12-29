@@ -1,6 +1,6 @@
 // Reads the details of airports from the clean table `faa_airports`.
 
-import { getConnection } from "../../database/connection.js";
+import { getConnection } from "./connection.js";
 
 export interface Airport {
     faaCode: string;

@@ -7,7 +7,7 @@ import {
     type DistanceLimits
 } from "../metrics/flightDistance/calculateFlightDistances.js";
 import type { Period } from "../metrics/period.js";
-import { findAirports, type Airport } from "../repositories/airportRepository.js";
+import { findAirports, type Airport } from "../../database/airportRepository.js";
 import { roundNumbers } from "./roundNumbers.js";
 
 export interface FlightDistancesResult {

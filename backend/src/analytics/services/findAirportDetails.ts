@@ -17,7 +17,7 @@ import type { Period } from "../metrics/period.js";
 import {
     findAirports,
     type Airport
-} from "../repositories/airportRepository.js";
+} from "../../database/airportRepository.js";
 import {
     findExpansionCandidates,
     type ExpansionCandidate
