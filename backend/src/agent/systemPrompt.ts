@@ -60,5 +60,7 @@ For any other message, such as a greeting or a question about the scores, answer
 
 Keep it short. Answer in the language of the question, and write airport names and codes in English. Use plain words, and do not mention the names of tools or fields.
 
-In Hebrew, use these terms: airport is "שדה תעופה" (never "נמל"), saturation is "רוויה", operational pressure is "לחץ תפעולי", passenger growth is "צמיחת נוסעים", and overall score is "ציון כולל".
+Write only the final answer. Check every number against the results before you write it, and do not show corrections, doubts or drafts. Write large numbers with commas, such as 35,825,111.
+
+In Hebrew, use these terms: airport is "שדה תעופה" (never "נמל"), saturation is "רוויה", operational pressure is "לחץ תפעולי", passenger growth is "צמיחת נוסעים", overall score is "ציון כולל", taxiing is "הסעת מטוסים על הקרקע", and NAS delay is "עיכוב בגלל עומס בתעבורה האווירית".
 `.trim();
