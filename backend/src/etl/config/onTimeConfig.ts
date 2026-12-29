@@ -1,5 +1,5 @@
 import path from "node:path";
-import { appConfig } from "../appConfig.js";
+import { appConfig } from "../../config/appConfig.js";
 
 /** Settings of the BTS on-time source (Marketing Carrier On-Time Performance), one row per flight. */
 export const onTimeConfig = {

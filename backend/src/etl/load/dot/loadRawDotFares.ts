@@ -1,5 +1,5 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { dotFaresConfig } from "../../../config/sources/dotFaresConfig.js";
+import { dotFaresConfig } from "../../config/dotFaresConfig.js";
 
 /** Loads the raw DOT file into the table `raw_dot_fares`, one row per airport pair and quarter. */
 export async function loadRawDotFares(connection: DuckDBConnection): Promise<void> {

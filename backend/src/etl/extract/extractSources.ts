@@ -1,9 +1,9 @@
 import path from "node:path";
 import { businessConfig } from "../../config/businessConfig.js";
-import { btsAirportsConfig } from "../../config/sources/btsAirportsConfig.js";
-import { dotFaresConfig } from "../../config/sources/dotFaresConfig.js";
-import { faaAirportsConfig } from "../../config/sources/faaAirportsConfig.js";
-import { t100Config } from "../../config/sources/t100Config.js";
+import { btsAirportsConfig } from "../config/btsAirportsConfig.js";
+import { dotFaresConfig } from "../config/dotFaresConfig.js";
+import { faaAirportsConfig } from "../config/faaAirportsConfig.js";
+import { t100Config } from "../config/t100Config.js";
 import { fetchBtsAirports } from "./bts/btsAirportsClient.js";
 import { downloadOnTimeMonths } from "./bts/downloadOnTimeMonths.js";
 import { fetchT100Year } from "./bts/t100Client.js";

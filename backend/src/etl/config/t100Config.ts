@@ -1,5 +1,5 @@
 import path from "node:path";
-import { appConfig } from "../appConfig.js";
+import { appConfig } from "../../config/appConfig.js";
 
 /** Settings of the BTS T-100 Segment (All Carriers) source. */
 export const t100Config = {

@@ -5,7 +5,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, mock, test } from "node:test";
 import { strToU8, zipSync } from "fflate";
 import { businessConfig } from "../../../../src/config/businessConfig.js";
-import { onTimeConfig } from "../../../../src/config/sources/onTimeConfig.js";
+import { onTimeConfig } from "../../../../src/etl/config/onTimeConfig.js";
 import { downloadOnTimeMonths } from "../../../../src/etl/extract/bts/downloadOnTimeMonths.js";
 
 const FORM_PAGE = `

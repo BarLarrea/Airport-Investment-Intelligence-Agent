@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
 import { strToU8, zipSync } from "fflate";
-import { t100Config } from "../../../../src/config/sources/t100Config.js";
+import { t100Config } from "../../../../src/etl/config/t100Config.js";
 import { fetchT100Year } from "../../../../src/etl/extract/bts/t100Client.js";
 
 const FORM_PAGE = `

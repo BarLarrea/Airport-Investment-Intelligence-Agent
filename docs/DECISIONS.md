@@ -79,9 +79,10 @@ Revisit if: The ranking needs to separate local demand from connecting demand.
 ## D-010 · Organize configuration by data source
 
 Date: 2026-12-26
-Decision: Each data source has one config file under `backend/src/config/sources/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed.
+Decision: Each data source has one config file under `backend/src/etl/config/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed. Settings that serve only one part of the project sit inside that part, so the data sources are in `etl/config/`. Only shared settings are in `backend/src/config/`.
 Why: Settings that change together sit together. If BTS changes its download form, the URL and the columns change in one file. A source can be read in one place, and a new source adds a file instead of edits to three files.
 Rejected: Splitting by kind (technical, business, URLs), which spread each source over three files. A shared config type or a source registry, which two sources do not need.
+Changed on 2026-12-29: The source files moved from `backend/src/config/sources/`. That folder looked shared by the whole project, but only the ETL used it. They are not inside `etl/extract/`, because the load stage reads them too.
 Tradeoff: A source file mixes technical settings with choices about which data we pull, such as the FAA Part 139 filter. There is no single file that lists all the URLs or timeouts.
 Revisit if: Several sources start repeating the same settings.
 

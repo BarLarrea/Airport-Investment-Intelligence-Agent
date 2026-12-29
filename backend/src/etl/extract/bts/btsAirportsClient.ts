@@ -1,4 +1,4 @@
-import { btsAirportsConfig } from "../../../config/sources/btsAirportsConfig.js";
+import { btsAirportsConfig } from "../../config/btsAirportsConfig.js";
 import { fetchBtsZip } from "./btsClient.js";
 
 /** Downloads the BTS airport list, with the location of every BTS airport code, as a ZIP file. */

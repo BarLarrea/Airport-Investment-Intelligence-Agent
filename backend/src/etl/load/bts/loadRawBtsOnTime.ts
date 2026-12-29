@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../config/businessConfig.js";
-import { onTimeConfig } from "../../../config/sources/onTimeConfig.js";
+import { onTimeConfig } from "../../config/onTimeConfig.js";
 import { unzipCsv } from "./unzipCsv.js";
 
 /** Loads the raw on-time files of all configured months into `raw_bts_on_time`, one row per flight. */

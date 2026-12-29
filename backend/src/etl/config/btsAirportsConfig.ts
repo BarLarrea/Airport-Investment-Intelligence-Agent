@@ -1,5 +1,5 @@
 import path from "node:path";
-import { appConfig } from "../appConfig.js";
+import { appConfig } from "../../config/appConfig.js";
 
 /** Settings of the BTS airport list (the Master Coordinate table). */
 export const btsAirportsConfig = {

@@ -5,7 +5,7 @@
 // The fares support the explanation of demand. They are not part of the airport score.
 
 import { businessConfig } from "../../../config/businessConfig.js";
-import { dotFaresConfig } from "../../../config/sources/dotFaresConfig.js";
+import { dotFaresConfig } from "../../config/dotFaresConfig.js";
 
 /**
  * Fetches the fares of the traffic years and returns the response body exactly as received.

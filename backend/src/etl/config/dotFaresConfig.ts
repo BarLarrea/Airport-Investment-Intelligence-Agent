@@ -1,5 +1,5 @@
 import path from "node:path";
-import { appConfig } from "../appConfig.js";
+import { appConfig } from "../../config/appConfig.js";
 
 /** Settings of the DOT fares source (Consumer Airfare Report, Table 1a). */
 export const dotFaresConfig = {

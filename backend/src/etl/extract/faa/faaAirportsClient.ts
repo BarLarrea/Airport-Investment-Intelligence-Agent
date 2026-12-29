@@ -1,7 +1,7 @@
 // FAA publishes its airport data as an ArcGIS layer, so the request here
 // follows the ArcGIS REST API.
 
-import { faaAirportsConfig } from "../../../config/sources/faaAirportsConfig.js";
+import { faaAirportsConfig } from "../../config/faaAirportsConfig.js";
 
 /** The fields of an ArcGIS query response that are checked before saving. */
 type QueryResponseStatus = {
