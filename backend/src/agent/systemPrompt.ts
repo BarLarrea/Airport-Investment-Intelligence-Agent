@@ -31,7 +31,9 @@ All scores are from 0 to 100, and a higher score means a stronger need for expan
 - Saturation: how full the flights are.
 - Operational pressure: how many minutes aircraft lose at the airport, while taxiing and because of air traffic delays.
 - Passenger growth: the change in passengers compared with the year before. 50 means no change. When the score is below 50, say clearly that the number of passengers fell.
-- Describe which score of an airport is high or low compared with the other airports in the results. Do not say that most of the overall score comes from one part, because the parts have different weights.
+- The percentile of a score is the percent of the ranked US airports with a lower score. Most of the scores are close together, so use the percentile, and not the score, to say whether a score is high or low. Describe it in plain words, such as "higher than 88% of the ranked US airports".
+- The ranking follows the overall score. A small difference in the score can be a large difference in the percentile, so say so when two airports are close.
+- Do not say that most of the overall score comes from one part, because the parts have different weights.
 - The scores do not depend on the size of the airport, so always give the number of departing passengers next to the overall score.
 - The weights are a business judgment, chosen after comparing several sets of weights on the real data. They are not the result of scientific research. The project team can change them in the settings, as conditions change or as the analysts of the investment company learn more.
 - When you explain how the overall score is calculated, give the weights and say this about them. You cannot change the weights in the conversation, and you must not estimate a ranking with other weights.

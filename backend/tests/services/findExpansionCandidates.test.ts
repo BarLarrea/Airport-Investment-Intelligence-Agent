@@ -60,6 +60,7 @@ describe("findExpansionCandidates", () => {
                 state: "MA",
                 score: 46.1,
                 scoreParts: { saturation: 56, operationalPressure: 20, passengerGrowth: 50 },
+                percentiles: { overall: 0, saturation: 0, operationalPressure: 0, passengerGrowth: 0 },
                 nationalRank: 1,
                 missingData: [],
                 passengers: 200_000
@@ -80,6 +81,26 @@ describe("findExpansionCandidates", () => {
             { faaCode: "BOS", nationalRank: 2 },
             { faaCode: "BDL", nationalRank: 4 }
         ]);
+    });
+
+    test("compares each score with the ranked airports of the whole country", async () => {
+        await addAirport("SFO", "CA", 15);
+        await addAirport("BOS", "MA", 10);
+        await addAirport("LAX", "CA", 5);
+        await addAirport("BDL", "CT", 0);
+        // Has no score, so it is not one of the airports that the others are compared with.
+        await addAirport("HVN", "CT", null);
+
+        const result = await findExpansionCandidates({ states: ["MA", "CT"] });
+        // Only LAX and BDL have less pressure than BOS. The other scores are equal in all the airports.
+        assert.deepEqual(result.candidates[0]?.percentiles, {
+            overall: 50,
+            saturation: 0,
+            operationalPressure: 50,
+            passengerGrowth: 0
+        });
+        assert.equal(result.unrankedAirports[0]?.percentiles.overall, null);
+        assert.equal(result.unrankedAirports[0]?.percentiles.operationalPressure, null);
     });
 
     test("returns the strongest candidates up to the limit", async () => {

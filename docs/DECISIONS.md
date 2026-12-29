@@ -234,3 +234,12 @@ Why: One provider is the shortest way to a working agent. Haiku is the cheapest 
 Rejected for now: Supporting several providers from the start, through the AI SDK library of Vercel. We compared both ways in a small trial. The library needs one short file for all providers, while the official libraries need a separate loop for each one.
 Limitation: Whoever runs the project needs a key from Anthropic. The wording will differ between models, and a weaker model may choose the wrong operation or explain the result less well.
 Revisit if: The agent works and there is time to add a provider. Moving to the AI SDK is then the first option to consider.
+
+## D-024 · Show a percentile next to every score
+
+Date: 2026-12-29
+Decision: Every airport in the list of candidates gets a percentile for its overall score and for each of the three scores: the percent of the ranked airports in the whole country with a lower score. The ranking still follows the overall score. The code calculates the percentiles, and the model uses them to say whether a score is high or low.
+Why: The scores are close together. Half of the 229 ranked airports have an overall score between 46.9 and 52.4, so 54.9 looks average, although Boston scores higher than 88% of them. In a trial, the model called the operational pressure of Bangor (37.3) low, when it is higher than that of 84% of the airports.
+Rejected: Showing percentiles instead of the scores, because they make small differences look large. Burlington and Portland (Maine) are 0.6 points apart in the overall score, but 5 apart in the percentile, 78 and 73. Stretching the scores over the whole scale, which was already rejected in D-022.
+Limitation: The percentile compares an airport only with the other airports in the list, so it changes when their scores change. It does not show whether an airport needs expansion in absolute terms.
+Revisit if: The model or the readers confuse the percentile with the score.
