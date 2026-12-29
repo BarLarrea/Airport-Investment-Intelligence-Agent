@@ -12,5 +12,4 @@ export async function createCleanTables(connection: DuckDBConnection): Promise<v
     await createBtsRouteTraffic(connection);
     await createBtsFlights(connection);
     await createDotFares(connection);
-    console.log("Created the clean tables");
 }

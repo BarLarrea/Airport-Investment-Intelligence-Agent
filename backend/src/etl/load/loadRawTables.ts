@@ -12,5 +12,4 @@ export async function loadRawTables(connection: DuckDBConnection): Promise<void>
     await loadRawBtsTraffic(connection);
     await loadRawBtsOnTime(connection);
     await loadRawDotFares(connection);
-    console.log("Loaded the raw tables");
 }

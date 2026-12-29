@@ -12,6 +12,7 @@
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit && tsc -p tests",
     "etl": "tsx src/etl/main.ts",
+    "etl:skip-download": "tsx src/etl/main.ts --skip-download",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
