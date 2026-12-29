@@ -1,7 +1,7 @@
 // The SQL query of `calculateRouteSaturation`, one row per route:
 // route_months       seats, passengers and occupancy of each route in each month
 // monthly_intensity  adds the intensity of each month
-// final SELECT       the three parts of each route for the whole year
+// final SELECT       the three parts of each route for the whole year, and its nearly full flights
 // The names that start with $ are filled from `businessConfig`.
 
 export const routeSaturationSql = `--sql
@@ -15,6 +15,7 @@ export const routeSaturationSql = `--sql
             month,
             SUM(seats) AS seats,
             SUM(passengers) AS passengers,
+            SUM(departures) AS flights,
             -- A few small routes report slightly more passengers than seats.
             LEAST(100, 100 * SUM(passengers) / SUM(seats)) AS occupancy
         FROM bts_route_traffic
@@ -45,7 +46,12 @@ export const routeSaturationSql = `--sql
         -- The fixed order makes every run add the numbers in the same way.
         SUM(intensity * seats ORDER BY year, month) / SUM(seats) AS "intensity",
         -- Always out of the whole year, also for a route that flew only part of it.
-        100 * COUNT(*) FILTER (occupancy >= $saturatedMonthFrom) / $monthsInYear AS "persistence"
+        100 * COUNT(*) FILTER (occupancy >= $saturatedMonthFrom) / $monthsInYear AS "persistence",
+        CAST(SUM(flights) AS INTEGER) AS "flights",
+        -- COALESCE gives zero to a route without such a month.
+        CAST(
+            COALESCE(SUM(flights) FILTER (occupancy >= $nearlyFullFrom), 0) AS INTEGER
+        ) AS "nearlyFullFlights"
     FROM monthly_intensity
     GROUP BY origin_faa_code, dest_code
     ORDER BY origin_faa_code, dest_code

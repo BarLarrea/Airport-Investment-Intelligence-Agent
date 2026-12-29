@@ -40,8 +40,8 @@ describe("findExpansionCandidates", () => {
         if (nasDelay !== null) {
             await connection.run(
                 `INSERT INTO bts_flights VALUES
-                 ('2026-08-15', $faaCode, 'XXX', '08:30', '10:00', 10, 5, 0, NULL, false, false),
-                 ('2026-08-15', 'XXX', $faaCode, '08:30', '10:00', 10, 5, 60, $nasDelay, false, false)`,
+                 ('2026-08-15', $faaCode, 'XXX', '08:30', '10:00', 10, 5, 0, NULL, false, false, NULL),
+                 ('2026-08-15', 'XXX', $faaCode, '08:30', '10:00', 10, 5, 60, $nasDelay, false, false, NULL)`,
                 { faaCode, nasDelay }
             );
         }

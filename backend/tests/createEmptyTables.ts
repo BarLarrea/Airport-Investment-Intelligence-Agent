@@ -1,6 +1,6 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
 
-/** Creates the three clean tables behind the overall score, without any rows. Shared by several tests. */
+/** Creates the clean tables that the services read, without any rows. Shared by several tests. */
 export async function createEmptyTables(connection: DuckDBConnection): Promise<void> {
     await connection.run(`--sql
         CREATE TABLE faa_airports (
@@ -37,7 +37,19 @@ export async function createEmptyTables(connection: DuckDBConnection): Promise<v
             arrival_delay_minutes INTEGER,
             air_system_delay_minutes INTEGER,
             is_cancelled BOOLEAN,
-            is_diverted BOOLEAN
+            is_diverted BOOLEAN,
+            cancellation_reason VARCHAR
+        )
+    `);
+    await connection.run(`--sql
+        CREATE TABLE faa_runway_closures (
+            faa_code VARCHAR,
+            runways VARCHAR,
+            start_date DATE,
+            end_date DATE,
+            expected_impact VARCHAR,
+            are_dates_planned BOOLEAN,
+            source_url VARCHAR
         )
     `);
 }

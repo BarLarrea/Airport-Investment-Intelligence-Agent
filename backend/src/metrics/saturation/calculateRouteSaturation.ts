@@ -19,6 +19,9 @@ export interface RouteSaturation {
     occupancy: number;
     intensity: number;
     persistence: number;
+    flights: number;
+    /** Flights in the months when the route was nearly full. */
+    nearlyFullFlights: number;
 }
 
 /** Returns all the routes with scheduled passenger flights, in the order of their codes. */
@@ -27,6 +30,7 @@ export async function calculateRouteSaturation(
 ): Promise<RouteSaturation[]> {
     const { months, intensityStartsAt, intensityExponent, saturatedMonthFrom } =
         businessConfig.saturation;
+    const { nearlyFullFrom } = businessConfig.unmetDemand;
 
     const result = await connection.runAndReadAll(
         routeSaturationSql,
@@ -35,7 +39,8 @@ export async function calculateRouteSaturation(
             monthsInYear: months.length,
             intensityStartsAt,
             intensityExponent,
-            saturatedMonthFrom
+            saturatedMonthFrom,
+            nearlyFullFrom
         }
     );
     const routes = result.getRowObjectsJson();

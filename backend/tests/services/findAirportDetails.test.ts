@@ -35,8 +35,8 @@ describe("findAirportDetails", () => {
     async function addFlights(faaCode: string, hour: string, taxiMinutes: number, nasDelay: number) {
         await connection.run(
             `INSERT INTO bts_flights VALUES
-             ('2026-08-15', $faaCode, 'XXX', $time, '12:00', $taxiMinutes, 5, 0, NULL, false, false),
-             ('2026-08-15', 'XXX', $faaCode, '12:00', $time, 5, $taxiMinutes, 60, $nasDelay, false, false)`,
+             ('2026-08-15', $faaCode, 'XXX', $time, '12:00', $taxiMinutes, 5, 0, NULL, false, false, NULL),
+             ('2026-08-15', 'XXX', $faaCode, '12:00', $time, 5, $taxiMinutes, 60, $nasDelay, false, false, NULL)`,
             { faaCode, time: `${hour}:30`, taxiMinutes, nasDelay }
         );
     }

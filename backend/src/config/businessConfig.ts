@@ -103,6 +103,20 @@ export const businessConfig = {
         mediumUpToMiles: 2485.5
     },
 
+    /** Signs of demand for flights that an airport did not meet. */
+    unmetDemand: {
+        months: latestFullYear,
+
+        /**
+         * Monthly occupancy of a route, in percent, from which its flights count as nearly full.
+         * This is our own choice: at such an average, some of the flights were probably full.
+         */
+        nearlyFullFrom: 90,
+
+        /** The largest number of airports in one question. */
+        maxAirports: 5
+    },
+
     /** Overall score: the three scores together, for ranking the airports. */
     overallScore: {
         months: latestFullYear,

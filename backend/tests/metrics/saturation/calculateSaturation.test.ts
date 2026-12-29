@@ -24,6 +24,7 @@ describe("calculateSaturation", () => {
                 dest_faa_code VARCHAR,
                 carrier_code VARCHAR,
                 service_class VARCHAR,
+                departures INTEGER,
                 seats INTEGER,
                 passengers INTEGER
             )
@@ -42,6 +43,7 @@ describe("calculateSaturation", () => {
             dest_faa_code: "BOS",
             carrier_code: "UA",
             service_class: "F",
+            departures: 10,
             seats,
             passengers,
             ...changes
