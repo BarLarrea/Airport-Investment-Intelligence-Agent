@@ -3,10 +3,11 @@
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { ZodError, prettifyError } from "zod";
+import { airportDetailsTool } from "./airportDetailsTool.js";
 import { expansionCandidatesTool } from "./expansionCandidatesTool.js";
 
 // A new tool is added to this list.
-const tools = [expansionCandidatesTool];
+const tools = [expansionCandidatesTool, airportDetailsTool];
 
 /** What the model reads about the tools. */
 export const toolDefinitions: Anthropic.Tool[] = tools.map(

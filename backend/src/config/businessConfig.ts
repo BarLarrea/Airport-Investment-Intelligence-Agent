@@ -129,5 +129,11 @@ export const businessConfig = {
 
         /** The largest number of airports one question can ask for. */
         maxLimit: 50
+    },
+
+    /** The detailed numbers of the airports that a question names. */
+    airportDetails: {
+        /** The largest number of airports in one comparison. */
+        maxAirports: 10
     }
 };

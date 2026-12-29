@@ -262,6 +262,15 @@ Rejected: Saving the conversations in DuckDB, because the chat only reads from i
 Limitation: The conversations are lost when the server stops, and the user must start a new one. Every question sends the whole conversation again, so a long conversation costs more.
 Revisit if: The conversations must survive a restart, or several servers run together.
 
+## D-027 · Answer questions about congestion with operational pressure only
+
+Date: 2026-12-29
+Decision: A second tool returns the detailed numbers of the airports that a question names: operational pressure with the lost minutes and the busiest hours, passenger growth in percent, and saturation. A question about congestion is answered only by the operational pressure. Saturation, passenger growth and the overall score are not used for it.
+Why: Congestion means that the airport is busy, and operational pressure measures it directly, in lost minutes. Saturation shows how full the planes are. The two are only weakly related: the correlation is 0.15 over the 229 ranked airports, and 0.29 over the 30 large ones. Reagan National in Washington (DCA) has more pressure than 96% of the airports, but its saturation is higher than only 21% of them. In a trial, the model compared LAX and SNA by the overall score, which also includes growth, and could not see that the taxi delays at LAX rise by 43% in its busiest hours, and at SNA by 12%.
+Rejected: One congestion score that combines pressure and saturation, the developer's first idea. It would hide which of the two is high, and they need different solutions: more seats, or more room at the airport.
+Limitation: Operational pressure covers only domestic flights of the large airlines, which are 77% of the scheduled departures in Los Angeles and 96% in Santa Ana (August 2026, D-015). The number of passengers is monthly, so it cannot show how full the airport is at a given hour.
+Revisit if: Hourly passenger data becomes available.
+
 ## D-028 · Round the numbers once, after the ranking
 
 Date: 2026-12-29
