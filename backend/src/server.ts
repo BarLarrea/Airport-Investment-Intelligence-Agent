@@ -1,7 +1,7 @@
 import express from "express";
 import { appConfig } from "./config/appConfig.js";
 import { connectToDatabase } from "./database/connection.js";
-import { chatRouter } from "./routes/chatRouter.js";
+import { chatRouter } from "./api/chatRouter.js";
 
 const app = express();
 const { port } = appConfig;

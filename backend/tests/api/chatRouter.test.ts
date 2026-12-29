@@ -28,7 +28,7 @@ describe("POST /api/chat", () => {
             String(input).startsWith("http://localhost") ? realFetch(input, init) : modelReply();
 
         // Imported here, because the client of the model reads the key and fetch when it is created.
-        const { chatRouter } = await import("../../src/routes/chatRouter.js");
+        const { chatRouter } = await import("../../src/api/chatRouter.js");
         const app = express();
         app.use(express.json());
         app.use("/api/chat", chatRouter);

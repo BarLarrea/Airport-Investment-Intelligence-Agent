@@ -1,7 +1,7 @@
 // The routes of the chat. All the questions arrive at the same route.
 
 import { Router } from "express";
-import { answerChatMessage } from "../controllers/chatController.js";
+import { answerChatMessage } from "./chatController.js";
 
 export const chatRouter = Router();
 
