@@ -21,7 +21,8 @@ export async function createEmptyTables(connection: DuckDBConnection): Promise<v
             service_class VARCHAR,
             departures INTEGER,
             seats INTEGER,
-            passengers INTEGER
+            passengers INTEGER,
+            distance_miles INTEGER
         )
     `);
     await connection.run(`--sql

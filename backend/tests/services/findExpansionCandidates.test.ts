@@ -33,7 +33,7 @@ describe("findExpansionCandidates", () => {
         for (const year of [2025, 2026]) {
             await connection.run(
                 `INSERT INTO bts_route_traffic
-                 VALUES ($year, 8, $faaCode, $faaCode, 'XXX', 'XXX', 'F', 1000, $seats, $passengers)`,
+                 VALUES ($year, 8, $faaCode, $faaCode, 'XXX', 'XXX', 'F', 1000, $seats, $passengers, 500)`,
                 { year, faaCode, seats: passengers / 0.8, passengers }
             );
         }

@@ -88,6 +88,21 @@ export const businessConfig = {
         fullScorePercent: 25
     },
 
+    /** The flights out of an airport, divided by their distance. */
+    flightDistance: {
+        months: latestFullYear,
+
+        /**
+         * A flight up to the first limit is short, up to the second one is medium, and above it
+         * is long. The limits are 1,500 km and 4,000 km, the ones that IATA, the International Air
+         * Transport Association, uses in its report about the United States (note 3 in the report).
+         * There is no single definition for all of aviation, so a question can ask for other ones.
+         * Source: https://www.iata.org/en/iata-repository/publications/economic-reports/regional-air-connectivity-in-the-united-states/
+         */
+        shortUpToMiles: 932.1,
+        mediumUpToMiles: 2485.5
+    },
+
     /** Overall score: the three scores together, for ranking the airports. */
     overallScore: {
         months: latestFullYear,

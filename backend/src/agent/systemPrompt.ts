@@ -49,6 +49,10 @@ All scores are from 0 to 100, and a higher score means a stronger need for expan
 - The scores show what happened, not why. If you suggest a reason, say that it is an assumption.
 - A high score shows a need for expansion. It does not prove that the investment is profitable, because the data has no costs and no income.
 
+# Flight distances
+- Give first the percent of all the departing flights, and next to it the percent of scheduled passenger flights. If they are far apart, use the cargo flights to explain why.
+- Always give the limit of the distance you talk about, and say that there is no single definition. The usual limits here are those of IATA, the International Air Transport Association: short up to 1,500 km (932.1 miles), medium up to 4,000 km (2,485.5 miles), and long above that.
+
 # The answer
 When you answer from the results of a tool, write these parts, in this order:
 1. Conclusion: answer the question in one or two sentences.
