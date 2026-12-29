@@ -305,3 +305,12 @@ Why: No source measures demand that was not met, and the wording of the question
 Rejected: Writing the whole answer in the code, because then the model only copies it, and the text is hard to maintain. The average occupancy alone. All the cancellations together, because a technical problem says nothing about the airport. Adding the numbers to the tool of D-027, because a separate tool is easier to follow.
 Limitation: There is no data on how full a single flight was, only a route in a month. The limit of 90% is our own choice. Cancellations and delays cover only the domestic flights of the large airlines. The cause "aviation system" also includes weather that is not extreme. The fares of D-016 are not part of the tool yet.
 Revisit if: Data becomes available on single flights, or on requests of airlines that were refused.
+
+## D-032 · Show the answer as short text, with a table of the exact numbers under it
+
+Date: 2026-12-30
+Decision: The chat page is a separate React application, built with Vite and TypeScript, that only calls `POST /api/chat`. Under each answer that used data, the page shows a table with the numbers that the backend calculated. The text of the model gives the conclusion, up to three reasons, and the scope and limits, and does not repeat the table. This also replaces the "how much" part of the answer in D-031. The page has its own types, only for the fields it shows.
+Why: The answers were long, because every number was written inside a sentence. The numbers in the table come straight from the calculation, so the model cannot change them, and it is clear on the screen what is calculated and what is explained.
+Rejected: Shortening the text without a table, because information would be lost. Importing the types from the backend, because the page would depend on its internal files and could not be built without it. A shared package for the types, because it is too much for a project of this size.
+Limitation: When a field is renamed in the backend, the types of the page must be updated by hand. The labels of the tables are in English, also when the question is in Hebrew.
+Revisit if: Another client uses the API, or the results of the tools change often.
