@@ -10,8 +10,8 @@ export interface RunwayClosure {
     endDate: string;
     /** The delays that the FAA expected: "moderate" is 16 to 45 minutes, "high" is more. */
     expectedImpact: "moderate" | "high";
-    /** "planned" when the closure had not ended when the FAA published the dates, so they can change. */
-    dateStatus: "planned" | "final";
+    /** True when the closure had not ended when the FAA published the dates. */
+    canDatesChange: boolean;
     sourceUrl: string;
 }
 
@@ -26,7 +26,7 @@ export async function findRunwayClosures(faaCode: string): Promise<RunwayClosure
             start_date AS "startDate",
             end_date AS "endDate",
             expected_impact AS "expectedImpact",
-            CASE WHEN are_dates_planned THEN 'planned' ELSE 'final' END AS "dateStatus",
+            are_dates_planned AS "canDatesChange",
             source_url AS "sourceUrl"
         FROM faa_runway_closures
         WHERE faa_code = $faaCode

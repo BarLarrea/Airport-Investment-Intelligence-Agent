@@ -26,13 +26,13 @@ import {
     findRunwayClosures,
     type RunwayClosure
 } from "../repositories/runwayClosureRepository.js";
+import {
+    decideUnmetDemandConclusions,
+    type UnmetDemandConclusions
+} from "./decideUnmetDemandConclusions.js";
 import { findAirportDetails } from "./findAirportDetails.js";
 import { findExpansionCandidates } from "./findExpansionCandidates.js";
 import { roundNumbers } from "./roundNumbers.js";
-
-/** What the data cannot show. It is part of the result, so the answer always says it. */
-const airlineDemandNote =
-    "There is no public data on flights that airlines wanted to add and could not.";
 
 export interface LateFlights {
     score: number | null;
@@ -63,17 +63,23 @@ export interface UnmetDemandSigns {
     nasDelayOnClosureDays: ClosureDaysComparison | null;
 }
 
+/** The numbers of one airport, and what they mean. */
+export interface UnmetDemandAirport extends UnmetDemandSigns {
+    conclusions: UnmetDemandConclusions;
+}
+
+export interface NationalAverages {
+    cancelledPercent: number | null;
+    cancelledByAirSystemPercent: number | null;
+    nasDelayMinutesPerArrival: number | null;
+    nearlyFullPercent: number | null;
+}
+
 export interface UnmetDemandResult {
     period: Period;
     /** In the order of the requested codes. */
-    airports: UnmetDemandSigns[];
-    nationalAverages: {
-        cancelledPercent: number | null;
-        cancelledByAirSystemPercent: number | null;
-        nasDelayMinutesPerArrival: number | null;
-        nearlyFullPercent: number | null;
-    };
-    airlineDemandNote: string;
+    airports: UnmetDemandAirport[];
+    nationalAverages: NationalAverages;
     codesWithoutData: string[];
 }
 
@@ -94,7 +100,7 @@ export async function findUnmetDemand(
         ({ faaCode }) => nearlyFull.airports.get(faaCode)?.nearlyFullPercent ?? null
     );
 
-    const airports: UnmetDemandSigns[] = [];
+    const allSigns: UnmetDemandSigns[] = [];
     for (const airport of details.airports) {
         const { faaCode, name, operationalPressure } = airport;
         const airportCancellations = cancellations.airports.get(faaCode) ?? null;
@@ -132,7 +138,7 @@ export async function findUnmetDemand(
             closureDays = await compareClosureDays(faaCode);
         }
 
-        airports.push({
+        allSigns.push({
             faaCode,
             name,
             percentiles,
@@ -144,17 +150,24 @@ export async function findUnmetDemand(
         });
     }
 
-    return roundNumbers({
+    const nationalAverages = roundNumbers<NationalAverages>({
+        cancelledPercent: cancellations.national?.cancelledPercent ?? null,
+        cancelledByAirSystemPercent:
+            cancellations.national?.cancelledByAirSystemPercent ?? null,
+        nasDelayMinutesPerArrival: nationalNasDelay,
+        nearlyFullPercent: nearlyFull.nationalPercent
+    });
+
+    const airports: UnmetDemandAirport[] = [];
+    for (const signs of roundNumbers(allSigns)) {
+        const conclusions = decideUnmetDemandConclusions(signs, nationalAverages);
+        airports.push({ ...signs, conclusions });
+    }
+
+    return {
         period: details.period,
         airports,
-        nationalAverages: {
-            cancelledPercent: cancellations.national?.cancelledPercent ?? null,
-            cancelledByAirSystemPercent:
-                cancellations.national?.cancelledByAirSystemPercent ?? null,
-            nasDelayMinutesPerArrival: nationalNasDelay,
-            nearlyFullPercent: nearlyFull.nationalPercent
-        },
-        airlineDemandNote,
+        nationalAverages,
         codesWithoutData: details.codesWithoutData
-    });
+    };
 }

@@ -30,7 +30,7 @@ export const unmetDemandTool = {
             "nearly full flights (percent of the departing flights that were on a route whose " +
             `average occupancy in that month was at least ${nearlyFullFrom}%), ` +
             "and runway closures, also planned ones, with the NAS delay on the closure days and on the other days. " +
-            "The averages of the whole country, and percentiles among the ranked US airports, are returned for comparison. " +
+            "The averages of the whole country, and percentiles among the ranked US airports, are returned for comparison, with conclusions that are already decided. " +
             "Codes without scheduled passenger flights are returned separately.",
         input_schema: z.toJSONSchema(inputSchema) as Anthropic.Tool.InputSchema
     },

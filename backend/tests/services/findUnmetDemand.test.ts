@@ -62,7 +62,7 @@ describe("findUnmetDemand", () => {
             minutesOnOtherDays: 5
         });
         assert.equal(airports[0]?.runwayClosures[0]?.startDate, "2026-04-01");
-        assert.equal(airports[0]?.runwayClosures[0]?.dateStatus, "final");
+        assert.equal(airports[0]?.runwayClosures[0]?.canDatesChange, false);
         assert.equal(airports[0]?.operationalPressure?.nasDelayMinutesPerArrival, 10);
         assert.equal(nationalAverages.nasDelayMinutesPerArrival, 10);
     });
@@ -114,7 +114,7 @@ describe("findUnmetDemand", () => {
 
         const { airports } = await findUnmetDemand(["SFO"]);
         assert.equal(airports[0]?.runwayClosures[0]?.startDate, "2027-03-08");
-        assert.equal(airports[0]?.runwayClosures[0]?.dateStatus, "planned");
+        assert.equal(airports[0]?.runwayClosures[0]?.canDatesChange, true);
         assert.deepEqual(airports[0]?.nasDelayOnClosureDays, {
             minutesOnClosureDays: null,
             minutesOnOtherDays: 10
@@ -138,7 +138,6 @@ describe("findUnmetDemand", () => {
         assert.equal(airport?.operationalPressure, null);
         assert.equal(airport?.nearlyFullFlights?.nearlyFullPercent, 100);
         assert.equal(result.nationalAverages.cancelledPercent, null);
-        assert.match(result.airlineDemandNote, /no public data/);
         assert.deepEqual(result.codesWithoutData, ["ZZZ"]);
     });
 });
