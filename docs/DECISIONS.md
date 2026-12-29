@@ -261,3 +261,11 @@ Why: The assignment asks for follow-up questions, and the model remembers nothin
 Rejected: Saving the conversations in DuckDB, because the chat only reads from it. Sending the whole conversation from the browser, because a user could then change the earlier results. Removing the oldest messages of a long conversation, because the newest Claude models can reject a conversation that was changed.
 Limitation: The conversations are lost when the server stops, and the user must start a new one. Every question sends the whole conversation again, so a long conversation costs more.
 Revisit if: The conversations must survive a restart, or several servers run together.
+
+## D-028 · Round the numbers once, after the ranking
+
+Date: 2026-12-29
+Decision: The scores and the ranking are calculated with the full numbers. Each service then rounds its whole result to two decimal digits, in one function, before the model or the user sees it. A number below 1 keeps three digits. The model must not round.
+Why: The same question must always show the same numbers, so the rounding is done by the code and not by the model. Rounding after the ranking changes nothing in the order.
+Rejected: Rounding each score to two digits before combining them. In a trial, 13 of the 229 ranked airports moved, by up to 3 places, and several airports got the same score. Asking the model to round, because it could round differently in every answer.
+Limitation: Combining the rounded scores by hand can give a result that differs from the overall score by about 0.01.

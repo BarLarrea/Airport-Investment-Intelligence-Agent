@@ -7,6 +7,7 @@
 import { businessConfig } from "../config/businessConfig.js";
 import { calculateOperationalPressure } from "./operationalPressure/calculateOperationalPressure.js";
 import { calculatePassengerGrowth } from "./passengerGrowth/calculatePassengerGrowth.js";
+import { toPeriod, type Period } from "./period.js";
 import { calculateSaturation } from "./saturation/calculateSaturation.js";
 
 /** The three scores, from 0 to 100, before the weights. Null when the data is missing. */
@@ -28,7 +29,7 @@ export interface AirportOverallScore {
 }
 
 export interface OverallScores {
-    period: { from: string; to: string };
+    period: Period;
     airports: AirportOverallScore[];
 }
 
@@ -68,7 +69,7 @@ export async function calculateOverallScore(): Promise<OverallScores> {
     );
 
     return {
-        period: { from: months[0]!, to: months[months.length - 1]! },
+        period: toPeriod(months),
         airports
     };
 }

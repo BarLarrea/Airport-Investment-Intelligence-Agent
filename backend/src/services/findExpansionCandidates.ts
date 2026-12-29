@@ -8,12 +8,14 @@ import {
     calculateOverallScore,
     type AirportOverallScore
 } from "../metrics/calculateOverallScore.js";
+import type { Period } from "../metrics/period.js";
 import { calculatePercentile } from "../metrics/calculatePercentile.js";
 import { calculateSizeGroup, type SizeGroup } from "../metrics/calculateSizeGroup.js";
 import {
     findAirports,
     type Airport
 } from "../repositories/airportRepository.js";
+import { roundNumbers } from "./roundNumbers.js";
 
 export interface CandidateSearch {
     /** Two-letter codes, such as ["MA", "CT"]. Without it, the whole country. */
@@ -41,27 +43,17 @@ export interface AirportSize {
     airportsInGroup: number;
 }
 
-/** One airport. The scores are from 0 to 100, or null when the data is missing. */
-export interface ExpansionCandidate extends Airport {
-    score: number | null;
-    scoreParts: {
-        saturation: number | null;
-        operationalPressure: number | null;
-        passengerGrowth: number | null;
-    };
+/** One airport: its details, its scores, and how it compares with the other airports. */
+export interface ExpansionCandidate extends Airport, AirportOverallScore {
     /** The percent of the ranked airports in the whole country with a lower score. */
     percentiles: ScorePercentiles;
     /** The place in the whole country, also when only some states were asked for. */
     nationalRank: number | null;
-    /** Why the airport has no score. Empty when it has a score. */
-    missingData: string[];
-    /** Departing passengers in the period. */
-    passengers: number;
     size: AirportSize;
 }
 
 export interface ExpansionCandidates {
-    period: { from: string; to: string };
+    period: Period;
     /** From the highest score to the lowest. */
     candidates: ExpansionCandidate[];
     /** Airports without a score, so the answer can say that they were not ranked. */
@@ -95,18 +87,9 @@ export async function findExpansionCandidates(
     const largeAirports = largeScores.map((airport, index) => ({
         // The codes in the traffic data come from the FAA list, so every code is found.
         ...airportsByCode.get(airport.faaCode)!,
-        score: roundScore(airport.score),
-        scoreParts: {
-            saturation: roundScore(airport.scoreParts.saturation),
-            operationalPressure: roundScore(
-                airport.scoreParts.operationalPressure
-            ),
-            passengerGrowth: roundScore(airport.scoreParts.passengerGrowth)
-        },
+        ...airport,
         percentiles: compareWithRanked(airport, rankedScores),
         nationalRank: airport.score === null ? null : index + 1,
-        missingData: airport.missingData,
-        passengers: airport.passengers,
         size: describeSize(airport, rankedScores, totalPassengers)
     }));
 
@@ -120,7 +103,11 @@ export async function findExpansionCandidates(
         (airport) => airport.score === null
     );
 
-    return { period, candidates: candidates.slice(0, limit), unrankedAirports };
+    return roundNumbers({
+        period,
+        candidates: candidates.slice(0, limit),
+        unrankedAirports
+    });
 }
 
 /** Compares each score of one airport with the same score of all the ranked airports. */
@@ -171,12 +158,5 @@ function describeSize(
         }
     }
 
-    // Three decimal digits, because the smallest airports have less than 0.05%.
-    const shareOfPassengers = Math.round(share * 1000) / 1000;
-    return { group, shareOfPassengers, rankInGroup, airportsInGroup };
-}
-
-/** Keeps one decimal digit. */
-function roundScore(score: number | null): number | null {
-    return score === null ? null : Math.round(score * 10) / 10;
+    return { group, shareOfPassengers: share, rankInGroup, airportsInGroup };
 }

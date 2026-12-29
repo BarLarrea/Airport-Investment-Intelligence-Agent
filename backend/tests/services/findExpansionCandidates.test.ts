@@ -118,7 +118,7 @@ describe("findExpansionCandidates", () => {
         const sizes = result.candidates.map((airport) => airport.size);
         // Of 99,680,000 passengers.
         assert.deepEqual(sizes, [
-            { group: "large", shareOfPassengers: 49.157, rankInGroup: 2, airportsInGroup: 2 },
+            { group: "large", shareOfPassengers: 49.16, rankInGroup: 2, airportsInGroup: 2 },
             { group: "small", shareOfPassengers: 0.201, rankInGroup: 2, airportsInGroup: 2 }
         ]);
         assert.deepEqual(result.unrankedAirports[0]?.size, {

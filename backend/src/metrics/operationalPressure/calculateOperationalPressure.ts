@@ -10,6 +10,7 @@
 
 import { businessConfig } from "../../config/businessConfig.js";
 import { getConnection } from "../../database/connection.js";
+import { toPeriod, type Period } from "../period.js";
 import { calculateExcessTaxi, type ExcessTaxi } from "./calculateExcessTaxi.js";
 import { calculateNasDelay, type NasDelay } from "./calculateNasDelay.js";
 import {
@@ -36,7 +37,7 @@ export interface AirportOperationalPressure {
 }
 
 export interface OperationalPressure {
-    period: { from: string; to: string };
+    period: Period;
     airports: AirportOperationalPressure[];
 }
 
@@ -73,7 +74,7 @@ export async function calculateOperationalPressure(): Promise<OperationalPressur
     );
 
     return {
-        period: { from: months[0]!, to: months[months.length - 1]! },
+        period: toPeriod(months),
         airports
     };
 }

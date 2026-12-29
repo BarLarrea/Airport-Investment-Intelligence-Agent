@@ -9,6 +9,7 @@
 import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../config/businessConfig.js";
 import { getConnection } from "../../database/connection.js";
+import { toPeriod, type Period } from "../period.js";
 import { passengerGrowthSql } from "./passengerGrowthSql.js";
 
 /** The totals of the two years, and the change between them. */
@@ -30,8 +31,8 @@ export interface AirportGrowth {
 }
 
 export interface PassengerGrowth {
-    latestPeriod: { from: string; to: string };
-    previousPeriod: { from: string; to: string };
+    latestPeriod: Period;
+    previousPeriod: Period;
     airports: AirportGrowth[];
 }
 
@@ -98,8 +99,4 @@ function compareByGrowth(a: AirportGrowth, b: AirportGrowth): number {
     const growthA = a.passengers.growthPercent ?? -101;
     const growthB = b.passengers.growthPercent ?? -101;
     return growthB - growthA || (a.faaCode < b.faaCode ? -1 : 1);
-}
-
-function toPeriod(months: string[]): { from: string; to: string } {
-    return { from: months[0]!, to: months[months.length - 1]! };
 }
