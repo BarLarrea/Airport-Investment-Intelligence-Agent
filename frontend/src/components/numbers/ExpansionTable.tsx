@@ -18,7 +18,7 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
                 <thead>
                     <tr>
                         <th>Airport</th>
-                        <th className={styles.number}>US rank</th>
+                        <th className={styles.number}>Rank in the US</th>
                         <th className={styles.number}>Overall score</th>
                         <th className={styles.number}>Saturation</th>
                         <th className={styles.number}>Operational pressure</th>
@@ -35,10 +35,7 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
                                     description={formatPlace(airport.city, airport.state)}
                                 />
                             </th>
-                            <NumberCell
-                                value={airport.nationalRank}
-                                detail={`${airport.size.rankInGroup} of ${airport.size.airportsInGroup}`}
-                            />
+                            <NumberCell value={airport.nationalRank} />
                             <NumberCell value={airport.score} isStrong />
                             <NumberCell value={airport.scoreParts.saturation} />
                             <NumberCell value={airport.scoreParts.operationalPressure} />
@@ -53,8 +50,9 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
             </Table>
 
             <p className={styles.note}>
-                Scores are from 0 to 100. A higher score means a stronger need for expansion. Under the
-                US rank is the place among airports of the same size group.
+                Scores are from 0 to 100. A higher score means a stronger need for expansion. The rank is
+                the place by overall score among all the ranked US airports, not only the ones in this
+                table.
             </p>
             {result.unrankedAirports.map((airport) => (
                 <p key={airport.faaCode} className={styles.note}>
