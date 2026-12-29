@@ -11,7 +11,8 @@ import {
 } from "../../services/findExpansionCandidates.js";
 import { stateCodes, statesByRegion, type Region } from "./usLocations.js";
 
-const { minPassengers, defaultLimit, maxLimit } = businessConfig.expansionCandidates;
+const { minPassengers, defaultLimit, maxLimit } =
+    businessConfig.expansionCandidates;
 const regions = Object.keys(statesByRegion) as Region[];
 
 // What the model may send. The same definition is shown to the model and checks its input.
@@ -60,13 +61,18 @@ export const expansionCandidatesTool = {
         // Check what the model sent, and take out the three fields.
         const toolInput = inputSchema.parse(input);
 
-        const requestedStates = toolInput.states ?? [];
+        const requestedStates = toolInput.states;
         const region = toolInput.region;
         const limit = toolInput.limit;
 
-        // Join the requested states and the states of the region into one list.
-        const regionStates = region ? statesByRegion[region] : [];
-        const states = [...requestedStates, ...regionStates];
+        // Collect the requested states and the states of the region into one list.
+        const states: string[] = [];
+        if (requestedStates) {
+            states.push(...requestedStates);
+        }
+        if (region) {
+            states.push(...statesByRegion[region]);
+        }
 
         // An empty list means that no state and no region were requested: search the whole country.
         if (states.length === 0) {

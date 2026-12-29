@@ -76,20 +76,24 @@ async function runRequestedTools(
             continue;
         }
 
+        // The id tells the model which of its requests the result belongs to.
         const outcome = await runTool(block.name, block.input);
         if (outcome.succeeded) {
             usedTools.push({ name: block.name, result: outcome.result });
+            toolResults.push({
+                type: "tool_result",
+                tool_use_id: block.id,
+                content: JSON.stringify(outcome.result),
+                is_error: false
+            });
+        } else {
+            toolResults.push({
+                type: "tool_result",
+                tool_use_id: block.id,
+                content: outcome.mistake,
+                is_error: true
+            });
         }
-
-        toolResults.push({
-            type: "tool_result",
-            // Tells the model which of its requests this result belongs to.
-            tool_use_id: block.id,
-            content: outcome.succeeded
-                ? JSON.stringify(outcome.result)
-                : outcome.mistake,
-            is_error: !outcome.succeeded
-        });
     }
 
     return toolResults;
@@ -97,6 +101,11 @@ async function runRequestedTools(
 
 /** Joins the text parts of the reply, without the thinking of the model. */
 function readText(replyContent: Anthropic.ContentBlock[]): string {
-    const textBlocks = replyContent.filter((block) => block.type === "text");
-    return textBlocks.map((block) => block.text).join("");
+    let text = "";
+    for (const block of replyContent) {
+        if (block.type === "text") {
+            text += block.text;
+        }
+    }
+    return text;
 }
