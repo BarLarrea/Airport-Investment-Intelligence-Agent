@@ -10,7 +10,7 @@ describe("validateRawData", () => {
     // Every test starts with a new in-memory database that holds valid data:
     // two airports in each airport list, one traffic row for each configured year
     // and for each month of the saturation score, one flight for each configured
-    // on-time month, and one fare for each configured year.
+    // on-time month, one fare for each configured year, and one runway closure.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -18,6 +18,19 @@ describe("validateRawData", () => {
         await connection.run("CREATE TABLE raw_faa_airports (ARPT_ID VARCHAR)");
         await connection.run(
             "INSERT INTO raw_faa_airports VALUES ('SFO'), ('LAX')"
+        );
+
+        await connection.run(`--sql
+            CREATE TABLE raw_faa_runway_closures (
+                airport VARCHAR,
+                start_date DATE,
+                end_date DATE,
+                impact VARCHAR,
+                report_date DATE,
+                source_url VARCHAR
+            )`);
+        await connection.run(
+            "INSERT INTO raw_faa_runway_closures VALUES ('SFO', '2026-03-30', '2026-10-03', 'Y', '2026-07-01', 'https://faa.example/q3')"
         );
 
         await connection.run("CREATE TABLE raw_bts_airports (AIRPORT VARCHAR)");
@@ -153,6 +166,24 @@ describe("validateRawData", () => {
             assert.match(err.message, /raw_bts_on_time: flights without an origin or destination code: 1/);
             assert.match(err.message, /without a scheduled departure time: 1/);
             assert.match(err.message, /marks as duplicates: 1/);
+            return true;
+        });
+    });
+
+    test("reports invalid runway closures", async () => {
+        await connection.run(`--sql
+            INSERT INTO raw_faa_runway_closures VALUES
+                ('XXX', '2026-04-01', '2026-05-01', 'Y', '2026-07-01', 'https://faa.example/q3'),
+                ('SFO', '2026-05-01', '2026-04-01', 'Y', '2026-07-01', 'https://faa.example/q3'),
+                ('SFO', '2026-04-01', '2026-05-01', 'G', '2026-07-01', 'https://faa.example/q3'),
+                ('SFO', '2026-04-01', '2026-05-01', 'Y', '2026-07-01', NULL)
+        `);
+
+        await assert.rejects(validateRawData(connection), (err: Error) => {
+            assert.match(err.message, /not in the FAA airport list: 1/);
+            assert.match(err.message, /without two dates in the right order: 1/);
+            assert.match(err.message, /with an unknown impact: 1/);
+            assert.match(err.message, /without a report date and a link: 1/);
             return true;
         });
     });

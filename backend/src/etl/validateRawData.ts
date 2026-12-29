@@ -15,6 +15,30 @@ const checks = [
             )`
     },
     {
+        problem: "raw_faa_runway_closures: airport codes that are not in the FAA airport list",
+        query: `--sql
+            SELECT count(*) FROM raw_faa_runway_closures
+            WHERE airport IS NULL OR airport NOT IN (SELECT ARPT_ID FROM raw_faa_airports)`
+    },
+    {
+        problem: "raw_faa_runway_closures: rows without two dates in the right order",
+        query: `--sql
+            SELECT count(*) FROM raw_faa_runway_closures
+            WHERE start_date IS NULL OR end_date IS NULL OR end_date < start_date`
+    },
+    {
+        problem: "raw_faa_runway_closures: rows without a report date and a link",
+        query: `--sql
+            SELECT count(*) FROM raw_faa_runway_closures
+            WHERE report_date IS NULL OR source_url IS NULL`
+    },
+    {
+        problem: "raw_faa_runway_closures: rows with an unknown impact",
+        query: `--sql
+            SELECT count(*) FROM raw_faa_runway_closures
+            WHERE impact IS NULL OR impact NOT IN ('Y', 'R')`
+    },
+    {
         problem:
             "raw_bts_traffic: rows whose year differs from the year of their file",
         query: "SELECT count(*) FROM raw_bts_traffic WHERE YEAR IS DISTINCT FROM FILE_YEAR"
@@ -95,7 +119,7 @@ export async function validateRawData(
 ): Promise<void> {
     const problems: string[] = [];
 
-    for (const tableName of ["raw_faa_airports", "raw_bts_airports"]) {
+    for (const tableName of ["raw_faa_airports", "raw_bts_airports", "raw_faa_runway_closures"]) {
         const tableQuery = `SELECT count(*) FROM ${tableName}`;
         const rowCount = await readCount(connection, tableQuery);
         if (rowCount === 0) {
