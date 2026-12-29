@@ -6,9 +6,15 @@ import { ZodError, prettifyError } from "zod";
 import { airportDetailsTool } from "./airportDetailsTool.js";
 import { expansionCandidatesTool } from "./expansionCandidatesTool.js";
 import { flightDistancesTool } from "./flightDistancesTool.js";
+import { unmetDemandTool } from "./unmetDemandTool.js";
 
 // A new tool is added to this list.
-const tools = [expansionCandidatesTool, airportDetailsTool, flightDistancesTool];
+const tools = [
+    expansionCandidatesTool,
+    airportDetailsTool,
+    flightDistancesTool,
+    unmetDemandTool
+];
 
 /** What the model reads about the tools. */
 export const toolDefinitions: Anthropic.Tool[] = tools.map(
