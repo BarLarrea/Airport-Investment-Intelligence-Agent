@@ -6,6 +6,8 @@ const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
 /** Technical settings shared by the whole application. */
 export const appConfig = {
+    // Chosen in the .env file. Values from there are always text.
+    port: Number(process.env.PORT ?? 3000),
     rawDataDir: path.join(ROOT, "data", "raw"),
     databaseFile: path.join(ROOT, "data", "airports.duckdb")
 };
