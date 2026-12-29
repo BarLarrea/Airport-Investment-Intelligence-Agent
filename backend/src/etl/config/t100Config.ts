@@ -22,7 +22,7 @@ export const t100Config = {
         "PASSENGERS"
     ],
 
-    timeoutMs: 180000,
+    timeoutMs: 600000,
 
     /** Folder that holds one ZIP file per year. */
     rawDir: path.join(appConfig.rawDataDir, "bts", "t100"),
