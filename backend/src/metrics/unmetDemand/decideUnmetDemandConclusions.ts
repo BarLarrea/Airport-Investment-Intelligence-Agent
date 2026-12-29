@@ -1,8 +1,14 @@
 // Decides what the numbers about unmet demand mean, so the model does not have to.
 // The same numbers always give the same conclusions. The model only puts them into words.
 
-import type { ClosureDaysComparison } from "../metrics/unmetDemand/compareClosureDays.js";
-import type { NationalAverages, UnmetDemandSigns } from "./findUnmetDemand.js";
+import type { ClosureDaysComparison } from "./compareClosureDays.js";
+
+/** The three numbers that are compared. An airport and the whole country have the same ones. */
+export interface SignNumbers {
+    cancelledByAirSystemPercent: number | null;
+    nasDelayMinutesPerArrival: number | null;
+    nearlyFullPercent: number | null;
+}
 
 /** Compared with the average of the whole country. */
 export type SignLevel = "above" | "notAbove" | "unknown";
@@ -24,20 +30,22 @@ export interface UnmetDemandConclusions {
     closureEffect: ClosureEffect;
 }
 
+/** The closure days are null when the airport has no closure in our list. */
 export function decideUnmetDemandConclusions(
-    airport: UnmetDemandSigns,
-    national: NationalAverages
+    airport: SignNumbers,
+    national: SignNumbers,
+    closureDays: ClosureDaysComparison | null
 ): UnmetDemandConclusions {
     const cancellations = compareWithAverage(
-        airport.cancellations?.cancelledByAirSystemPercent ?? null,
+        airport.cancelledByAirSystemPercent,
         national.cancelledByAirSystemPercent
     );
     const airTrafficDelays = compareWithAverage(
-        airport.operationalPressure?.nasDelayMinutesPerArrival ?? null,
+        airport.nasDelayMinutesPerArrival,
         national.nasDelayMinutesPerArrival
     );
     const nearlyFullFlights = compareWithAverage(
-        airport.nearlyFullFlights?.nearlyFullPercent ?? null,
+        airport.nearlyFullPercent,
         national.nearlyFullPercent
     );
 
@@ -52,10 +60,7 @@ export function decideUnmetDemandConclusions(
         clearestSign = "nearlyFullFlights";
     }
 
-    const closureEffect = decideClosureEffect(
-        airport.nasDelayOnClosureDays,
-        national.nasDelayMinutesPerArrival
-    );
+    const closureEffect = decideClosureEffect(closureDays, national.nasDelayMinutesPerArrival);
     return { cancellations, airTrafficDelays, nearlyFullFlights, clearestSign, closureEffect };
 }
 

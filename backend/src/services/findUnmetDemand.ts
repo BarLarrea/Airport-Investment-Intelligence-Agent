@@ -23,13 +23,13 @@ import {
     type ClosureDaysComparison
 } from "../metrics/unmetDemand/compareClosureDays.js";
 import {
+    decideUnmetDemandConclusions,
+    type UnmetDemandConclusions
+} from "../metrics/unmetDemand/decideUnmetDemandConclusions.js";
+import {
     findRunwayClosures,
     type RunwayClosure
 } from "../repositories/runwayClosureRepository.js";
-import {
-    decideUnmetDemandConclusions,
-    type UnmetDemandConclusions
-} from "./decideUnmetDemandConclusions.js";
 import { findAirportDetails } from "./findAirportDetails.js";
 import { findExpansionCandidates } from "./findExpansionCandidates.js";
 import { roundNumbers } from "./roundNumbers.js";
@@ -160,7 +160,16 @@ export async function findUnmetDemand(
 
     const airports: UnmetDemandAirport[] = [];
     for (const signs of roundNumbers(allSigns)) {
-        const conclusions = decideUnmetDemandConclusions(signs, nationalAverages);
+        const signNumbers = {
+            cancelledByAirSystemPercent: signs.cancellations?.cancelledByAirSystemPercent ?? null,
+            nasDelayMinutesPerArrival: signs.operationalPressure?.nasDelayMinutesPerArrival ?? null,
+            nearlyFullPercent: signs.nearlyFullFlights?.nearlyFullPercent ?? null
+        };
+        const conclusions = decideUnmetDemandConclusions(
+            signNumbers,
+            nationalAverages,
+            signs.nasDelayOnClosureDays
+        );
         airports.push({ ...signs, conclusions });
     }
 
