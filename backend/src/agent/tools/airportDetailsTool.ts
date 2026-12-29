@@ -7,7 +7,7 @@ import { businessConfig } from "../../config/businessConfig.js";
 import {
     findAirportDetails,
     type AirportDetailsResult
-} from "../../services/findAirportDetails.js";
+} from "../../analytics/services/findAirportDetails.js";
 
 const { maxAirports } = businessConfig.airportDetails;
 const { minPassengers } = businessConfig.expansionCandidates;

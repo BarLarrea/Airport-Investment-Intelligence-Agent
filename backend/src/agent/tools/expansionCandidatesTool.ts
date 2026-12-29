@@ -8,7 +8,7 @@ import { businessConfig } from "../../config/businessConfig.js";
 import {
     findExpansionCandidates,
     type ExpansionCandidates
-} from "../../services/findExpansionCandidates.js";
+} from "../../analytics/services/findExpansionCandidates.js";
 import { stateCodes, statesByRegion, type Region } from "./usLocations.js";
 
 const { minPassengers, defaultLimit, maxLimit } =

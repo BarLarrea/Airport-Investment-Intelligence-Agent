@@ -102,7 +102,7 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
 ### Short, medium and long-haul flights
 
 - **Definition:** Groups of flights by distance. In this project a short flight is up to 1,500 km (932.1 miles), a medium flight is up to 4,000 km (2,485.5 miles), and a long flight is above that. The limits are from IATA, which also has a separate "very short" group under 500 km. We count that group as short.
-- **Where:** `backend/src/metrics/flightDistance/`.
+- **Where:** `backend/src/analytics/metrics/flightDistance/`.
 - **Why:** The assignment asks for the percentage of long-haul flights out of Anchorage. The user can ask for other limits.
 
 ### Departing passengers
@@ -120,19 +120,19 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
 ### Taxiing
 
 - **Definition:** The movement of an aircraft on the ground under its own power. **Taxi out** is from the gate until takeoff, and **taxi in** is from landing until the gate.
-- **Where:** `backend/src/metrics/operationalPressure/calculateExcessTaxi.ts`.
+- **Where:** `backend/src/analytics/metrics/operationalPressure/calculateExcessTaxi.ts`.
 - **Why:** Long taxi times are a sign of queues on the ground.
 
 ### Excess taxi time
 
 - **Definition:** The minutes that a taxi takes above the baseline of the same airport. The baseline is the time when the way is nearly free: the limit of the fastest 10% of the taxi times there.
-- **Where:** `backend/src/metrics/operationalPressure/calculateExcessTaxi.ts`.
+- **Where:** `backend/src/analytics/metrics/operationalPressure/calculateExcessTaxi.ts`.
 - **Why:** At a large airport the way to the runway is longer, so a plain average would show size and not congestion (decision D-019).
 
 ### NAS delay
 
 - **Definition:** Arrival delay that BTS assigns to the National Aviation System (NAS), and not to the airline. Examples are heavy traffic, air traffic control, airport operations and weather that is not extreme. Airlines report it only for flights that arrive at least 15 minutes late.
-- **Where:** `backend/src/metrics/operationalPressure/calculateNasDelay.ts`.
+- **Where:** `backend/src/analytics/metrics/operationalPressure/calculateNasDelay.ts`.
 - **Why:** It shows congestion that taxi times do not show. Delays caused by the airline are not part of it.
 
 ## Measures and scores
@@ -140,29 +140,29 @@ Terms used in this project, grouped by topic. Each term gives a definition, wher
 ### Saturation
 
 - **Definition:** A score from 0 to 100 that shows how full the departing flights are. It is based mostly on **occupancy**: passengers divided by seats, which the industry calls the load factor. Months in which the flights are nearly full add to it.
-- **Where:** `backend/src/metrics/saturation/`.
+- **Where:** `backend/src/analytics/metrics/saturation/`.
 - **Why:** Full flights can be a sign that demand is close to the supply of seats. It does not prove that more people want to fly (decision D-017).
 
 ### Operational pressure (congestion)
 
 - **Definition:** A score from 0 to 100 that shows how many minutes aircraft lose at an airport: excess taxi time and NAS delay together. In this project, congestion means operational pressure.
-- **Where:** `backend/src/metrics/operationalPressure/`.
+- **Where:** `backend/src/analytics/metrics/operationalPressure/`.
 - **Why:** Saturation shows how full the planes are. Operational pressure shows how busy the airport is (decisions D-020 and D-027).
 
 ### Passenger growth
 
 - **Definition:** The change in departing passengers from the previous 12 months to the latest 12 months. As a score, 50 means no change, and a lower score means that the number of passengers fell.
-- **Where:** `backend/src/metrics/passengerGrowth/`.
+- **Where:** `backend/src/analytics/metrics/passengerGrowth/`.
 - **Why:** An airport can be full today and still lose passengers (decision D-021).
 
 ### Overall score
 
 - **Definition:** The weighted average of saturation (60%), operational pressure (25%) and passenger growth (15%). It ranks the candidates for expansion.
-- **Where:** `backend/src/metrics/calculateOverallScore.ts`. The weights are in `backend/src/config/businessConfig.ts`.
+- **Where:** `backend/src/analytics/metrics/calculateOverallScore.ts`. The weights are in `backend/src/config/businessConfig.ts`.
 - **Why:** The assignment asks for a ranking by a defined logic. The weights are a business judgment, not the result of scientific research (decision D-022).
 
 ### Percentile
 
 - **Definition:** The percent of the ranked airports with a lower score. A percentile of 88 means that the airport scored higher than 88% of them.
-- **Where:** `backend/src/metrics/calculatePercentile.ts`.
+- **Where:** `backend/src/analytics/metrics/calculatePercentile.ts`.
 - **Why:** Most of the scores are close together, so the score alone does not show whether it is high or low (decision D-024).

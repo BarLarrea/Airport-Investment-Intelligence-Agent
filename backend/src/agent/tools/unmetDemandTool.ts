@@ -4,7 +4,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { businessConfig } from "../../config/businessConfig.js";
-import { findUnmetDemand, type UnmetDemandResult } from "../../services/findUnmetDemand.js";
+import { findUnmetDemand, type UnmetDemandResult } from "../../analytics/services/findUnmetDemand.js";
 
 const { maxAirports, nearlyFullFrom } = businessConfig.unmetDemand;
 

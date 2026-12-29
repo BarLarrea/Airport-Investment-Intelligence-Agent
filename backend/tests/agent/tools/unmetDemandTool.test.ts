@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { before, describe, test } from "node:test";
 import { DuckDBInstance } from "@duckdb/node-api";
 import { runTool } from "../../../src/agent/tools/runTool.js";
-import type { UnmetDemandResult } from "../../../src/services/findUnmetDemand.js";
+import type { UnmetDemandResult } from "../../../src/analytics/services/findUnmetDemand.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
 

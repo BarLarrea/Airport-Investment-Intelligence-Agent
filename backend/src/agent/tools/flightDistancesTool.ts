@@ -7,7 +7,7 @@ import { businessConfig } from "../../config/businessConfig.js";
 import {
     findFlightDistances,
     type FlightDistancesResult
-} from "../../services/findFlightDistances.js";
+} from "../../analytics/services/findFlightDistances.js";
 
 const { maxAirports } = businessConfig.airportDetails;
 const { shortUpToMiles, mediumUpToMiles } = businessConfig.flightDistance;
