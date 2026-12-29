@@ -43,9 +43,10 @@ describe("sendToClaude", () => {
         ];
 
         const reply = await sendToClaude({
-            instructions: "Be brief.",
+            systemPrompt: "Be brief.",
             messages,
-            tools
+            tools,
+            timeLimit: AbortSignal.timeout(5000)
         });
 
         assert.deepEqual(sentBodies, [
