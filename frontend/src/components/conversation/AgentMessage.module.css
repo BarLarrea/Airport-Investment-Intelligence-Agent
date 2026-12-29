@@ -25,12 +25,12 @@
 }
 
 .text strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
 }
 
 .text :is(h1, h2, h3, h4) {
     font-size: 1.0625rem;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     line-height: 1.4;
 }
 
