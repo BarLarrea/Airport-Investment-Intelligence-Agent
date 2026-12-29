@@ -2,8 +2,17 @@
 
 import type { Request, Response } from "express";
 import { answerQuestion } from "../agent/answerQuestion.js";
+import {
+    conversationExists,
+    isConversationFull,
+    startConversation
+} from "../agent/conversationStore.js";
 
-/** Expects { "message": "..." } and returns { "answer": "...", "usedTools": [...] }. */
+/**
+ * Expects { "message": "...", "conversationId": "..." }.
+ * Returns { "conversationId": "...", "answer": "...", "usedTools": [...] }.
+ * The first question comes without a conversationId. A follow-up sends the one that was returned.
+ */
 export async function answerChatMessage(
     req: Request,
     res: Response
@@ -17,9 +26,26 @@ export async function answerChatMessage(
         return;
     }
 
+    let conversationId = req.body.conversationId;
+    if (conversationId === undefined) {
+        conversationId = startConversation();
+    }
+    if (!conversationExists(conversationId)) {
+        res.status(404).json({
+            error: "The conversation was not found. Please start a new one."
+        });
+        return;
+    }
+    if (isConversationFull(conversationId)) {
+        res.status(409).json({
+            error: "The conversation is too long. Please start a new one."
+        });
+        return;
+    }
+
     try {
-        const agentAnswer = await answerQuestion(message);
-        res.json(agentAnswer);
+        const agentAnswer = await answerQuestion(message, conversationId);
+        res.json({ conversationId, ...agentAnswer });
     } catch (err) {
         console.error("The question was not answered:", err);
         res.status(500).json({

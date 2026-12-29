@@ -3,7 +3,14 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, describe, test } from "node:test";
 import express from "express";
+import { agentConfig } from "../../src/agent/agentConfig.js";
 import { claudeConfig } from "../../src/agent/claudeConfig.js";
+
+interface ChatAnswer {
+    conversationId: string;
+    answer: string;
+    usedTools: unknown[];
+}
 
 describe("POST /api/chat", () => {
     const realFetch = globalThis.fetch;
@@ -56,8 +63,36 @@ describe("POST /api/chat", () => {
         const response = await sendJson({ message: "What can you do?" });
 
         assert.equal(response.status, 200);
-        assert.deepEqual(await response.json(), { answer: "I rank airports.", usedTools: [] });
+        const { conversationId, ...agentAnswer } = (await response.json()) as ChatAnswer;
+        assert.deepEqual(agentAnswer, { answer: "I rank airports.", usedTools: [] });
+        assert.match(conversationId, /^[0-9a-f-]{36}$/);
     });
+
+    test("continues a conversation until it is full", async () => {
+        modelReply = () =>
+            Response.json({ stop_reason: "end_turn", content: [{ type: "text", text: "Yes." }] });
+
+        const first = await sendJson({ message: "Maine?" });
+        const { conversationId } = (await first.json()) as ChatAnswer;
+
+        for (let count = 2; count <= agentConfig.maxQuestionsPerConversation; count++) {
+            const followUp = await sendJson({ message: "And now?", conversationId });
+            assert.equal(followUp.status, 200);
+            const answer = (await followUp.json()) as ChatAnswer;
+            assert.equal(answer.conversationId, conversationId);
+        }
+        const tooMany = await sendJson({ message: "And now?", conversationId });
+        assert.equal(tooMany.status, 409);
+    });
+
+    for (const conversationId of ["unknown", "", null, 5]) {
+        test(`rejects the conversation ${JSON.stringify(conversationId)}`, async () => {
+            const response = await sendJson({ message: "And now?", conversationId });
+            assert.equal(response.status, 404);
+            const { error } = (await response.json()) as { error: string };
+            assert.match(error, /start a new one/);
+        });
+    }
 
     test("returns a short error, without the details, when the model fails", async (t) => {
         const printedErrors = t.mock.method(console, "error", () => {});

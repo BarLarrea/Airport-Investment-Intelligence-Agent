@@ -5,6 +5,7 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import { agentConfig } from "../../src/agent/agentConfig.js";
 import { answerQuestion } from "../../src/agent/answerQuestion.js";
 import type { AgentRequest } from "../../src/agent/anthropicClient.js";
+import { getMessages, startConversation } from "../../src/agent/conversationStore.js";
 import { setConnection } from "../../src/database/connection.js";
 import { createEmptyTables } from "../createEmptyTables.js";
 
@@ -47,7 +48,7 @@ describe("answerQuestion", () => {
     test("returns an answer that needs no tool", async () => {
         const model = createFakeModel([textReply("I rank airports.")]);
 
-        const result = await answerQuestion("What can you do?", model.sendToModel);
+        const result = await answerQuestion("What can you do?", startConversation(), model.sendToModel);
 
         assert.deepEqual(result, { answer: "I rank airports.", usedTools: [] });
         assert.deepEqual(model.receivedMessages, [
@@ -63,7 +64,7 @@ describe("answerQuestion", () => {
         };
         const model = createFakeModel([toolReply, textReply("No airports were found.")]);
 
-        const result = await answerQuestion("Massachusetts?", model.sendToModel);
+        const result = await answerQuestion("Massachusetts?", startConversation(), model.sendToModel);
 
         const expectedResult = {
             searchedStates: ["MA"],
@@ -104,7 +105,7 @@ describe("answerQuestion", () => {
                 textReply("Sorry.")
             ]);
 
-            const result = await answerQuestion("Question", model.sendToModel);
+            const result = await answerQuestion("Question", startConversation(), model.sendToModel);
 
             assert.deepEqual(result.usedTools, []);
             const lastMessage = model.receivedMessages[1]?.at(-1);
@@ -126,7 +127,7 @@ describe("answerQuestion", () => {
             textReply("Done.")
         ]);
 
-        const result = await answerQuestion("Compare.", model.sendToModel);
+        const result = await answerQuestion("Compare.", startConversation(), model.sendToModel);
 
         assert.equal(result.usedTools.length, 2);
         const lastMessage = model.receivedMessages[1]?.at(-1);
@@ -145,9 +146,40 @@ describe("answerQuestion", () => {
         const model = createFakeModel(endlessReplies);
 
         await assert.rejects(
-            answerQuestion("Question", model.sendToModel),
+            answerQuestion("Question", startConversation(), model.sendToModel),
             /did not answer within 5 steps/
         );
+    });
+
+    test("sends the earlier messages, with the tool results, before a follow-up question", async () => {
+        const toolReply: FakeReply = {
+            stop_reason: "tool_use",
+            content: [toolRequest("request-1", { states: ["MA"] })]
+        };
+        const firstAnswer = textReply("Boston.");
+        const model = createFakeModel([toolReply, firstAnswer, textReply("It fell.")]);
+        const conversationId = startConversation();
+
+        await answerQuestion("Massachusetts?", conversationId, model.sendToModel);
+        const followUp = await answerQuestion("Did it grow?", conversationId, model.sendToModel);
+
+        const [question, request, toolResult, answer, nextQuestion] = model.receivedMessages[2]!;
+        assert.equal(model.receivedMessages[2]?.length, 5);
+        assert.deepEqual(question, { role: "user", content: "Massachusetts?" });
+        assert.deepEqual(request, { role: "assistant", content: toolReply.content });
+        assert.equal(toolResult?.role, "user");
+        assert.deepEqual(answer, { role: "assistant", content: firstAnswer.content });
+        assert.deepEqual(nextQuestion, { role: "user", content: "Did it grow?" });
+        // Only the tools of this question, and not of the earlier one.
+        assert.deepEqual(followUp.usedTools, []);
+    });
+
+    test("does not save a question that was not answered", async () => {
+        const model = createFakeModel([{ stop_reason: "max_tokens", content: [] }]);
+        const conversationId = startConversation();
+
+        await assert.rejects(answerQuestion("Question", conversationId, model.sendToModel));
+        assert.deepEqual(getMessages(conversationId), []);
     });
 
     test("fails when the reply was cut off", async () => {
@@ -156,7 +188,7 @@ describe("answerQuestion", () => {
         ]);
 
         await assert.rejects(
-            answerQuestion("Question", model.sendToModel),
+            answerQuestion("Question", startConversation(), model.sendToModel),
             /stopped without an answer: max_tokens/
         );
     });

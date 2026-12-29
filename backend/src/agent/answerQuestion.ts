@@ -1,11 +1,13 @@
-// Answers one question. This is the loop of the agent:
-// 1. Send the question and the descriptions of the tools to the model.
+// Answers one question of a conversation. This is the loop of the agent:
+// 1. Send the earlier messages, the question and the descriptions of the tools to the model.
 // 2. If the model asks for tools, run them and add their results to the conversation.
 // 3. Send the conversation again, until the model writes an answer.
+// 4. Save the conversation, so the next question can continue it.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { agentConfig } from "./agentConfig.js";
 import { sendToClaude } from "./anthropicClient.js";
+import { getMessages, saveAnsweredQuestion } from "./conversationStore.js";
 import { systemPrompt } from "./systemPrompt.js";
 import { runTool, toolDefinitions } from "./tools/runTool.js";
 
@@ -25,11 +27,12 @@ export interface AgentAnswer {
 /** The tests replace sendToModel with a fake model. */
 export async function answerQuestion(
     question: string,
+    conversationId: string,
     sendToModel = sendToClaude
 ): Promise<AgentAnswer> {
-    const messages: Anthropic.MessageParam[] = [
-        { role: "user", content: question }
-    ];
+    const messages = getMessages(conversationId);
+    messages.push({ role: "user", content: question });
+
     const usedTools: UsedTool[] = [];
     const timeLimit = AbortSignal.timeout(agentConfig.timeLimitMs);
 
@@ -41,8 +44,10 @@ export async function answerQuestion(
             timeLimit
         });
 
-        // The model finished, so this is the answer.
+        // The model finished, so this is the answer. It joins the conversation unchanged.
         if (reply.stop_reason === "end_turn") {
+            messages.push({ role: "assistant", content: reply.content });
+            saveAnsweredQuestion(conversationId, messages);
             return { answer: readText(reply.content), usedTools };
         }
 

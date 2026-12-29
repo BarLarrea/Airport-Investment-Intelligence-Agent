@@ -163,7 +163,7 @@ Decision: The ETL and the chat server are two separate processes that share only
 Why: The numbers and the ranking stay the same for the same data, and can be tested without a model or an API key. The provider can be replaced without touching the calculations. A folder for each layer shows the role of every file from the folder tree alone. Showing the results next to the text lets the analyst check the numbers the model quotes.
 Rejected: Calculating or writing SQL in the model, because the results could change from one answer to the next.
 How we got here: Claude suggested fewer layers, without `repositories/` and `clients/` and with one folder for all the HTTP code. The developer kept them as separate folders, because a clear place for each role makes the project easier to follow, and will merge folders that turn out not to be needed. On 2026-12-29 the developer moved the calls to the model from `clients/` into `agent/`, so that everything about the agent is in one place.
-Still open: The tools and where the conversation is stored. The choice of model is in D-023.
+Still open: The tools. The choice of model is in D-023, and where the conversation is stored is in D-026.
 Revisit if: A layer only passes calls on.
 
 ## D-019 · Measure operational pressure in minutes, without a combined score yet
@@ -252,3 +252,12 @@ Why: The score shows how strong the need for expansion is, not how large the exp
 Rejected: Adding the size to the score, because large airports would then rank higher only for being large. Choosing our own limits, when the FAA already has accepted ones. Saving the size as a column in the database: the calculation takes about 2 milliseconds, and a saved size would be out of date after a change of the period or the limits, until the next run of the ETL.
 Limitation: The groups are calculated from our traffic data for the latest 12 months, and the FAA uses its own count of passenger boardings for a calendar year. An airport close to a limit, such as Bangor with 0.049%, can be in another group in the official FAA list.
 Revisit if: The analysts need the official FAA classification.
+
+## D-026 · Keep the conversations in the memory of the server
+
+Date: 2026-12-29
+Decision: The server gives every new conversation an id and returns it with the answer. A follow-up question sends the id back. The server keeps all the messages of the conversation in memory, with the results of the tools, and sends them to the model before the new question. It keeps up to 100 conversations, and up to 20 questions in each one.
+Why: The assignment asks for follow-up questions, and the model remembers nothing between requests. With the earlier tool results the model can answer a follow-up from the same numbers. Memory needs no other database and no changes to the prepared data.
+Rejected: Saving the conversations in DuckDB, because the chat only reads from it. Sending the whole conversation from the browser, because a user could then change the earlier results. Removing the oldest messages of a long conversation, because the newest Claude models can reject a conversation that was changed.
+Limitation: The conversations are lost when the server stops, and the user must start a new one. Every question sends the whole conversation again, so a long conversation costs more.
+Revisit if: The conversations must survive a restart, or several servers run together.
