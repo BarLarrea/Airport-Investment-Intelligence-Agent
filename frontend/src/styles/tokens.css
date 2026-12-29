@@ -1,0 +1,36 @@
+/* The colors, sizes and fonts of the whole page. The components use only these values. */
+:root {
+    /* The yellow comes from airport signs. It marks the product and work in progress, nothing else. */
+    --color-signal: #ffc20e;
+
+    --color-ink: #0e141a;
+    --color-ink-soft: #3a4550;
+    --color-ink-faint: #55616d;
+
+    --color-page: #ffffff;
+    --color-tint: #f2f4f6;
+    --color-line: #dde2e7;
+    --color-line-strong: #b9c2cb;
+
+    --color-link: #0b5a9d;
+    --color-error: #a52a1e;
+    --color-error-tint: #fdf3f1;
+
+    --font-body: "IBM Plex Sans Variable", "IBM Plex Sans Hebrew", system-ui, sans-serif;
+
+    /* The Hebrew font has only whole hundreds, so the browser takes the next one: 500, 600 and 700. */
+    --weight-text: 450;
+    --weight-medium: 550;
+    --weight-strong: 650;
+
+    --text-small: 0.8125rem;
+    --text-body: 1rem;
+    --text-title: clamp(1.625rem, 1.2rem + 1.8vw, 2.125rem);
+
+    --radius-small: 6px;
+    --radius-large: 12px;
+
+    /* The width of the conversation. Longer lines are hard to read. */
+    --content-width: 46rem;
+    --page-gutter: 1.25rem;
+}
