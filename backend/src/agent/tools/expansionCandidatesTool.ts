@@ -51,7 +51,8 @@ export const expansionCandidatesTool = {
             "in a region or in the whole country. Returns for each airport its overall score and " +
             "the three scores behind it (seat saturation, operational pressure, passenger growth), " +
             "all from 0 to 100, the percentile of each score among all the ranked US airports, its rank in " +
-            "the whole country, and its departing passengers in the period. " +
+            "the whole country, its departing passengers in the period, its size group (large, medium, " +
+            "small or very small), and its place among the ranked airports in that group. " +
             "Airports without enough data are returned separately, with the reason. " +
             `Airports with fewer than ${minPassengers} departing passengers in the period are left out.`,
         input_schema: z.toJSONSchema(inputSchema) as Anthropic.Tool.InputSchema

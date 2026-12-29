@@ -63,7 +63,8 @@ describe("findExpansionCandidates", () => {
                 percentiles: { overall: 0, saturation: 0, operationalPressure: 0, passengerGrowth: 0 },
                 nationalRank: 1,
                 missingData: [],
-                passengers: 200_000
+                passengers: 200_000,
+                size: { group: "large", shareOfPassengers: 100, rankInGroup: 1, airportsInGroup: 1 }
             }
         ]);
         assert.deepEqual(result.period, { from: "2025-10", to: "2026-09" });
@@ -101,6 +102,31 @@ describe("findExpansionCandidates", () => {
         });
         assert.equal(result.unrankedAirports[0]?.percentiles.overall, null);
         assert.equal(result.unrankedAirports[0]?.percentiles.operationalPressure, null);
+    });
+
+    test("gives the size group and the place in it, among the airports of the whole country", async () => {
+        await addAirport("SFO", "CA", 15, 50_000_000);
+        await addAirport("BOS", "MA", 10, 49_000_000);
+        await addAirport("BGR", "ME", 12, 200_000);
+        await addAirport("BTV", "VT", 5, 200_000);
+        // Has no score, so it has a group but no place in it.
+        await addAirport("HVN", "CT", null, 200_000);
+        // Too small for the list, but its passengers are part of the total.
+        await addAirport("TNY", "ME", 5, 80_000);
+
+        const result = await findExpansionCandidates({ states: ["MA", "VT", "CT"] });
+        const sizes = result.candidates.map((airport) => airport.size);
+        // Of 99,680,000 passengers.
+        assert.deepEqual(sizes, [
+            { group: "large", shareOfPassengers: 49.157, rankInGroup: 2, airportsInGroup: 2 },
+            { group: "small", shareOfPassengers: 0.201, rankInGroup: 2, airportsInGroup: 2 }
+        ]);
+        assert.deepEqual(result.unrankedAirports[0]?.size, {
+            group: "small",
+            shareOfPassengers: 0.201,
+            rankInGroup: null,
+            airportsInGroup: 2
+        });
     });
 
     test("returns the strongest candidates up to the limit", async () => {

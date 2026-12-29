@@ -103,6 +103,22 @@ export const businessConfig = {
         }
     },
 
+    /**
+     * Size groups of the airports. Each number is the smallest share of all the departing
+     * passengers in the country, in percent, that puts an airport in the group. An airport
+     * under the last one is "very small".
+     *
+     * These are the limits of the FAA, and not our own choice. The FAA calls the groups
+     * large hub, medium hub, small hub and nonhub.
+     * Source: https://www.faa.gov/airports/planning_capacity/categories
+     * The exact limits are in the law: https://www.law.cornell.edu/uscode/text/49/47102
+     */
+    airportSizeGroups: {
+        largeFrom: 1,
+        mediumFrom: 0.25,
+        smallFrom: 0.05
+    },
+
     /** The list of candidates for expansion that answers a question. */
     expansionCandidates: {
         /** Departing passengers in a year. In smaller airports a few flights change the whole score. */

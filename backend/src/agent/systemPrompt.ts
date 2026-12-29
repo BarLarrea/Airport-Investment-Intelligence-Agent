@@ -34,7 +34,9 @@ All scores are from 0 to 100, and a higher score means a stronger need for expan
 - The percentile of a score is the percent of the ranked US airports with a lower score. Most of the scores are close together, so use the percentile, and not the score, to say whether a score is high or low. Describe it in plain words, such as "higher than 88% of the ranked US airports".
 - The ranking follows the overall score. A small difference in the score can be a large difference in the percentile, so say so when two airports are close.
 - Do not say that most of the overall score comes from one part, because the parts have different weights.
-- The scores do not depend on the size of the airport, so always give the number of departing passengers next to the overall score.
+- The scores do not depend on the size of the airport, so always give the number of departing passengers and the size group next to the overall score.
+- The size group follows the limits of the FAA for the share of all US passengers. It is calculated from our traffic data, so do not call it the official FAA classification.
+- The score shows how strong the need is, not how large the expansion would be. When you compare airports from different size groups, say clearly that the scale of the expansion is different, and give the place of each airport in its own group.
 - The weights are a business judgment, chosen after comparing several sets of weights on the real data. They are not the result of scientific research. The project team can change them in the settings, as conditions change or as the analysts of the investment company learn more.
 - When you explain how the overall score is calculated, give the weights and say this about them. You cannot change the weights in the conversation, and you must not estimate a ranking with other weights.
 - The scores show what happened, not why. If you suggest a reason, say that it is an assumption.

@@ -9,6 +9,7 @@ import {
     type AirportOverallScore
 } from "../metrics/calculateOverallScore.js";
 import { calculatePercentile } from "../metrics/calculatePercentile.js";
+import { calculateSizeGroup, type SizeGroup } from "../metrics/calculateSizeGroup.js";
 import {
     findAirports,
     type Airport
@@ -29,6 +30,17 @@ export interface ScorePercentiles {
     passengerGrowth: number | null;
 }
 
+/** How large the airport is, and its place among the ranked airports of a similar size. */
+export interface AirportSize {
+    group: SizeGroup;
+    /** Percent of all the departing passengers in the country. */
+    shareOfPassengers: number;
+    /** The place by overall score inside the group. Null when the airport has no score. */
+    rankInGroup: number | null;
+    /** Number of ranked airports in the group, in the whole country. */
+    airportsInGroup: number;
+}
+
 /** One airport. The scores are from 0 to 100, or null when the data is missing. */
 export interface ExpansionCandidate extends Airport {
     score: number | null;
@@ -45,6 +57,7 @@ export interface ExpansionCandidate extends Airport {
     missingData: string[];
     /** Departing passengers in the period. */
     passengers: number;
+    size: AirportSize;
 }
 
 export interface ExpansionCandidates {
@@ -72,6 +85,12 @@ export async function findExpansionCandidates(
     );
     const rankedScores = largeScores.filter((airport) => airport.score !== null);
 
+    // All the airports with traffic, also the ones that are too small for the list.
+    let totalPassengers = 0;
+    for (const airport of scores) {
+        totalPassengers += airport.passengers;
+    }
+
     // The scores are already ordered, so the place in the list is the rank.
     const largeAirports = largeScores.map((airport, index) => ({
         // The codes in the traffic data come from the FAA list, so every code is found.
@@ -87,7 +106,8 @@ export async function findExpansionCandidates(
         percentiles: compareWithRanked(airport, rankedScores),
         nationalRank: airport.score === null ? null : index + 1,
         missingData: airport.missingData,
-        passengers: airport.passengers
+        passengers: airport.passengers,
+        size: describeSize(airport, rankedScores, totalPassengers)
     }));
 
     const requestedAirports = largeAirports.filter(
@@ -126,6 +146,34 @@ function compareWithRanked(
         operationalPressure: calculatePercentile(operationalPressure, pressureScores),
         passengerGrowth: calculatePercentile(passengerGrowth, growthScores)
     };
+}
+
+/** Finds the size group of one airport, and its place among the ranked airports in the group. */
+function describeSize(
+    airport: AirportOverallScore,
+    rankedScores: AirportOverallScore[],
+    totalPassengers: number
+): AirportSize {
+    const share = (100 * airport.passengers) / totalPassengers;
+    const group = calculateSizeGroup(share);
+
+    // The ranked airports are ordered by score, so counting them gives the place in the group.
+    let airportsInGroup = 0;
+    let rankInGroup: number | null = null;
+    for (const ranked of rankedScores) {
+        const rankedShare = (100 * ranked.passengers) / totalPassengers;
+        if (calculateSizeGroup(rankedShare) !== group) {
+            continue;
+        }
+        airportsInGroup += 1;
+        if (ranked.faaCode === airport.faaCode) {
+            rankInGroup = airportsInGroup;
+        }
+    }
+
+    // Three decimal digits, because the smallest airports have less than 0.05%.
+    const shareOfPassengers = Math.round(share * 1000) / 1000;
+    return { group, shareOfPassengers, rankInGroup, airportsInGroup };
 }
 
 /** Keeps one decimal digit. */

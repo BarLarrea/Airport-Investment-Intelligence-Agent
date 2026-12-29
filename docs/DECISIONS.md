@@ -243,3 +243,12 @@ Why: The scores are close together. Half of the 229 ranked airports have an over
 Rejected: Showing percentiles instead of the scores, because they make small differences look large. Burlington and Portland (Maine) are 0.6 points apart in the overall score, but 5 apart in the percentile, 78 and 73. Stretching the scores over the whole scale, which was already rejected in D-022.
 Limitation: The percentile compares an airport only with the other airports in the list, so it changes when their scores change. It does not show whether an airport needs expansion in absolute terms.
 Revisit if: The model or the readers confuse the percentile with the score.
+
+## D-025 · Show the size group of every airport, without changing the score
+
+Date: 2026-12-29
+Decision: Every airport in the list of candidates gets a size group (large, medium, small or very small), its share of all the departing passengers in the country, and its place by overall score among the ranked airports in the same group. The limits between the groups are 1%, 0.25% and 0.05%, the [limits of the FAA](https://www.faa.gov/airports/planning_capacity/categories) for large hub, medium hub, small hub and nonhub, which are set in [the law](https://www.law.cornell.edu/uscode/text/49/47102). The score and the ranking do not change. The model must say that the scale of the expansion is different when it compares airports from different groups.
+Why: The score shows how strong the need for expansion is, not how large the expansion would be. Bangor ranks above Boston, but Boston has about 45 times more passengers. The place inside the group compares each airport with airports of a similar size: Boston is 7 of 30 large airports, and Bangor is 4 of 84 very small ones.
+Rejected: Adding the size to the score, because large airports would then rank higher only for being large. Choosing our own limits, when the FAA already has accepted ones. Saving the size as a column in the database: the calculation takes about 2 milliseconds, and a saved size would be out of date after a change of the period or the limits, until the next run of the ETL.
+Limitation: The groups are calculated from our traffic data for the latest 12 months, and the FAA uses its own count of passenger boardings for a calendar year. An airport close to a limit, such as Bangor with 0.049%, can be in another group in the official FAA list.
+Revisit if: The analysts need the official FAA classification.
