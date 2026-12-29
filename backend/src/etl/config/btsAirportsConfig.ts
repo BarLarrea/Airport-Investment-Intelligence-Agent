@@ -21,7 +21,7 @@ export const btsAirportsConfig = {
         "AIRPORT_THRU_DATE"
     ],
 
-    timeoutMs: 60000,
+    timeoutMs: 180000,
     rawFile: path.join(appConfig.rawDataDir, "bts", "airports.zip"),
 
     /** Name of the data file inside the ZIP file. */
