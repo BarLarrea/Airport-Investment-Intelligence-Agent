@@ -8,30 +8,37 @@ import { DuckDBInstance } from "@duckdb/node-api";
 import { appConfig } from "../config/appConfig.js";
 import { extractSources } from "./extract/extractSources.js";
 import { loadRawTables } from "./load/loadRawTables.js";
+import { runStep } from "./runStep.js";
 import { createCleanTables } from "./transform/createCleanTables.js";
 import { validateRawData } from "./validateRawData.js";
 
 // With --skip-download, step 1 is skipped and the raw files on disk are used.
 const skipDownload = process.argv.includes("--skip-download");
 
+let isDownloading = false;
+
 try {
     // ----- Step 1: Extract -----
     if (!skipDownload) {
+        isDownloading = true;
         await extractSources();
+        isDownloading = false;
     }
 
     // Opens the database file, or creates it on the first run.
-    const database = await DuckDBInstance.create(appConfig.databaseFile);
+    const database = await runStep("Opening the database", () =>
+        DuckDBInstance.create(appConfig.databaseFile)
+    );
     const connection = await database.connect();
 
     // ----- Step 2: Load -----
-    await loadRawTables(connection);
+    await runStep("Loading the raw tables", () => loadRawTables(connection));
 
     // ----- Step 3: Validate -----
-    await validateRawData(connection);
+    await runStep("Validating the raw tables", () => validateRawData(connection));
 
     // ----- Step 4: Transform -----
-    await createCleanTables(connection);
+    await runStep("Creating the clean tables", () => createCleanTables(connection));
 
     // Closing writes everything to the file and releases it for other programs.
     connection.closeSync();
@@ -39,6 +46,10 @@ try {
     console.log(`Saved the database to ${appConfig.databaseFile}`);
 } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    console.error(`ETL failed: ${message}`);
+    console.error(`\nETL failed at: ${message}`);
+    if (isDownloading) {
+        console.error("The database was not changed.");
+        console.error("To use the files that were downloaded before, run: npm run etl:skip-download");
+    }
     process.exitCode = 1;
 }

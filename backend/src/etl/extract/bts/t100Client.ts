@@ -1,4 +1,4 @@
-import { t100Config } from "../../../config/sources/t100Config.js";
+import { t100Config } from "../../config/t100Config.js";
 import { fetchBtsZip } from "./btsClient.js";
 
 /** Downloads one full year of T-100 traffic data as a ZIP file. */

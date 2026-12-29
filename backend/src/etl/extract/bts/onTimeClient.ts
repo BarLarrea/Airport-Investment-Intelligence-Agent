@@ -6,7 +6,7 @@
 // - the cause of the delay, for flights that arrived at least 15 minutes late
 // It is used to measure delays and congestion at each airport.
 
-import { onTimeConfig } from "../../../config/sources/onTimeConfig.js";
+import { onTimeConfig } from "../../config/onTimeConfig.js";
 import { fetchBtsZip } from "./btsClient.js";
 
 /** Downloads one month of flights as a ZIP file. The month is written as "2026-08". */

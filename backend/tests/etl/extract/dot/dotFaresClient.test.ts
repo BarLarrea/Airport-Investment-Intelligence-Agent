@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
-import { dotFaresConfig } from "../../../../src/config/sources/dotFaresConfig.js";
+import { dotFaresConfig } from "../../../../src/etl/config/dotFaresConfig.js";
 import { fetchDotFares } from "../../../../src/etl/extract/dot/dotFaresClient.js";
 
 /** Replaces fetch with one that answers every request with the given body and status. */

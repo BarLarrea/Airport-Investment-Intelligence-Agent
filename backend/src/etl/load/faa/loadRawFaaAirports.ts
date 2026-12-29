@@ -1,5 +1,5 @@
 import type { DuckDBConnection } from "@duckdb/node-api";
-import { faaAirportsConfig } from "../../../config/sources/faaAirportsConfig.js";
+import { faaAirportsConfig } from "../../config/faaAirportsConfig.js";
 
 /** Loads the raw FAA file into the table `raw_faa_airports`, one row per airport. */
 export async function loadRawFaaAirports(connection: DuckDBConnection): Promise<void> {

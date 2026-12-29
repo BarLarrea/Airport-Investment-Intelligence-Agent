@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, mock, test } from "node:test";
-import { faaAirportsConfig } from "../../../../src/config/sources/faaAirportsConfig.js";
+import { faaAirportsConfig } from "../../../../src/etl/config/faaAirportsConfig.js";
 import { fetchAirportsRaw } from "../../../../src/etl/extract/faa/faaAirportsClient.js";
 
 /** Replaces fetch with one that answers every request with the given body and status. */

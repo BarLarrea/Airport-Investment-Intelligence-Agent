@@ -79,9 +79,10 @@ Revisit if: The ranking needs to separate local demand from connecting demand.
 ## D-010 · Organize configuration by data source
 
 Date: 2026-12-26
-Decision: Each data source has one config file under `backend/src/config/sources/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed.
+Decision: Each data source has one config file under `backend/src/etl/config/`, with its URL, columns, request settings, timeout and storage path. `appConfig.ts` keeps technical settings shared by the application. `businessConfig.ts` keeps business settings and analysis policy shared by the sources, such as the years of traffic data. This replaces the split by kind, and `dataSources.ts` is removed. Settings that serve only one part of the project sit inside that part: the data sources in `etl/config/`, and the Claude model in `agent/claudeConfig.ts`. Only shared settings are in `backend/src/config/`.
 Why: Settings that change together sit together. If BTS changes its download form, the URL and the columns change in one file. A source can be read in one place, and a new source adds a file instead of edits to three files.
 Rejected: Splitting by kind (technical, business, URLs), which spread each source over three files. A shared config type or a source registry, which two sources do not need.
+Changed on 2026-12-29: The source files moved from `backend/src/config/sources/`. That folder looked shared by the whole project, but only the ETL used it. They are not inside `etl/extract/`, because the load stage reads them too.
 Tradeoff: A source file mixes technical settings with choices about which data we pull, such as the FAA Part 139 filter. There is no single file that lists all the URLs or timeouts.
 Revisit if: Several sources start repeating the same settings.
 
@@ -148,7 +149,7 @@ Decision: The saturation score, from 0 to 100, shows how much demand presses on 
 | Intensity | 25% | 0 in a month with up to 80% occupancy, then 100 × ((occupancy − 80) / 20)², averaged over the months by seats |
 | Persistence | 5% | Share of the 12 months with at least 85% occupancy |
 
-The airport score is the average of its routes, weighted by their seats in the year. The function `calculateSaturation` in `backend/src/metrics/` returns every airport with its score and its three parts, so the agent can explain a result without calculating anything itself. The weights and limits are in `businessConfig`.
+The airport score is the average of its routes, weighted by their seats in the year. The function `calculateSaturation` in `backend/src/analytics/metrics/` returns every airport with its score and its three parts, so the agent can explain a result without calculating anything itself. The weights and limits are in `businessConfig`.
 Why: Yearly occupancy alone can hide months in which flights were nearly full. The squared formula gives more meaning to each extra percent as flights get closer to full. Weighting by seats keeps a tiny route with full flights from changing the score of a large airport. Seasonal routes are included, with persistence always out of 12 months.
 Rejected: Weights of 70/20/10. Among airports with at least one million departing passengers, persistence then changed the ranking more than intensity did. With 70/25/5 the order is occupancy, intensity, persistence. Intensity and persistence also measure almost the same thing (correlation 0.96), so persistence gets a small weight. A minimum number of active months for a route, because it would remove seasonal demand. Saving the scores in database tables, because the calculation for all the airports takes less than a tenth of a second, and saved scores could stay out of date after a weight or the data changes.
 Data rules: Flights that land where they took off are left out, because they are not a route: about 587,000 seats with almost no passengers. Occupancy is limited to 100%, because three small routes report slightly more passengers than seats in one month. A destination whose BTS code changed during the year, such as West Palm Beach, stays one route. The ETL stops if a whole month has no scheduled passenger flights.
@@ -158,17 +159,17 @@ Revisit if: The weights are calibrated against real expansion projects, or the c
 ## D-018 · Separate the chat backend into layers, with the model outside the business logic
 
 Date: 2026-12-28
-Decision: The ETL and the chat server are two separate processes that share only the DuckDB file, and the server only reads it. A question passes through `routes/`, `controllers/`, `agent/` and `agent/tools/`, then `services/`, `metrics/` and `repositories/`. Calls to the model provider are in `clients/`. The model chooses which operation to run and explains the result. The code does all the calculations, and works without the model. The response holds the results of the operations next to the model's text. Each layer has its own folder, even with a single file, and is created only when a feature needs it.
+Decision: The ETL and the chat server are two separate processes that share only the DuckDB file, and the server only reads it. A question passes through `api/`, which holds the router and the controller, then `agent/` and `agent/tools/`, then `analytics/`, which holds `services/` and `metrics/`, and `database/`, which holds the connection and the repositories. Calls to the model provider are in one file inside `agent/`, because only the agent uses it. The model chooses which operation to run and explains the result. The code does all the calculations, and works without the model. The response holds the results of the operations next to the model's text. Each layer has its own folder, even with a single file, and is created only when a feature needs it. Only the repositories and `metrics/` read the database. The metrics do it because their queries are the calculation itself. Services call them and never receive a connection.
 Why: The numbers and the ranking stay the same for the same data, and can be tested without a model or an API key. The provider can be replaced without touching the calculations. A folder for each layer shows the role of every file from the folder tree alone. Showing the results next to the text lets the analyst check the numbers the model quotes.
 Rejected: Calculating or writing SQL in the model, because the results could change from one answer to the next.
-How we got here: Claude suggested fewer layers, without `repositories/` and `clients/` and with one folder for all the HTTP code. The developer kept them as separate folders, because a clear place for each role makes the project easier to follow, and will merge folders that turn out not to be needed.
-Still open: The tools, the model provider and where the conversation is stored.
+How we got here: Claude suggested fewer layers, without `repositories/` and `clients/` and with one folder for all the HTTP code. The developer kept them as separate folders, because a clear place for each role makes the project easier to follow, and will merge folders that turn out not to be needed. On 2026-12-29 the developer moved the calls to the model from `clients/` into `agent/`, so that everything about the agent is in one place. On the same day the developer joined `routes/` and `controllers/`, with one small file each, into `api/`. It is the entry point to the agent, as in the guide [Node.js Best Practices](https://github.com/goldbergyoni/nodebestpractices/blob/master/sections/projectstructre/createlayers.md). The services and metrics moved into `analytics/`, because only the tools of the agent call them and they work together. The repositories moved into `database/`, next to the connection, because they only read data and calculate nothing. This follows [Martin Fowler](https://martinfowler.com/bliki/PresentationDomainDataLayering.html): the top folders follow the subjects of the system, and the layers are inside them.
+Still open: The tools. The choice of model is in D-023, and where the conversation is stored is in D-026.
 Revisit if: A layer only passes calls on.
 
 ## D-019 · Measure operational pressure in minutes, without a combined score yet
 
 Date: 2026-12-28
-Decision: The function `calculateOperationalPressure` in `backend/src/metrics/` returns three measures for every airport, from the on-time flights of the latest 12 months, October 2025 to September 2026:
+Decision: The function `calculateOperationalPressure` in `backend/src/analytics/metrics/` returns three measures for every airport, from the on-time flights of the latest 12 months, October 2025 to September 2026:
 
 | Measure | Calculation | Use |
 | --- | --- | --- |
@@ -224,3 +225,83 @@ Why: The assignment asks for a ranking by defined logic. Expansion makes the mos
 Rejected: 40% saturation, 40% pressure and 20% growth, because pressure then decides 64% of the differences and saturation only 20%. Stretching the saturation scale instead, by starting occupancy at 60%, by a bonus above 90%, or by giving full intensity from 90% or 95%. These add complexity, and the order of the airports by saturation hardly changes.
 Limitation: The weights are business assumptions. Chicago O'Hare is first in all eight weight sets we tested and San Francisco is third in seven of them, but airports in the middle can move up to 22 places compared with the chosen weights. A high score shows a strong need compared with the size of the airport, not how many passengers would benefit: Bangor, with 0.47 million departing passengers, scores 56.7, and Boston, with 21 million, scores 54.9. The number of passengers should be shown next to the score. The score does not include costs or income, so it does not prove that an investment is profitable.
 Revisit if: The agent works and we see whether its answers make sense.
+
+## D-023 · Start with Claude models, and keep the agent ready for other providers
+
+Date: 2026-12-29
+Decision: The first version works only with the models of Anthropic, through its official library. Development starts with Claude Haiku 5.5. Other providers will be added if time allows. The agent has one set of instructions and tools for all models. They are strict about the facts: every number comes from the result of an operation, and an answer always has the same parts. They leave the wording to the model, and do not rely on a feature that only one model has.
+Why: One provider is the shortest way to a working agent. Haiku is the cheapest Claude model, so many test questions cost little. We do not control which model will be connected later, and an analyst should get more or less the same answer from each of them. The numbers and the ranking are calculated by the code (D-018), so for the same operation and parameters they are identical with every model.
+Rejected for now: Supporting several providers from the start, through the AI SDK library of Vercel. We compared both ways in a small trial. The library needs one short file for all providers, while the official libraries need a separate loop for each one.
+Limitation: Whoever runs the project needs a key from Anthropic. The wording will differ between models, and a weaker model may choose the wrong operation or explain the result less well.
+Revisit if: The agent works and there is time to add a provider. Moving to the AI SDK is then the first option to consider.
+
+## D-024 · Show a percentile next to every score
+
+Date: 2026-12-29
+Decision: Every airport in the list of candidates gets a percentile for its overall score and for each of the three scores: the percent of the ranked airports in the whole country with a lower score. The ranking still follows the overall score. The code calculates the percentiles, and the model uses them to say whether a score is high or low.
+Why: The scores are close together. Half of the 229 ranked airports have an overall score between 46.9 and 52.4, so 54.9 looks average, although Boston scores higher than 88% of them. In a trial, the model called the operational pressure of Bangor (37.3) low, when it is higher than that of 84% of the airports.
+Rejected: Showing percentiles instead of the scores, because they make small differences look large. Burlington and Portland (Maine) are 0.6 points apart in the overall score, but 5 apart in the percentile, 78 and 73. Stretching the scores over the whole scale, which was already rejected in D-022.
+Limitation: The percentile compares an airport only with the other airports in the list, so it changes when their scores change. It does not show whether an airport needs expansion in absolute terms.
+Revisit if: The model or the readers confuse the percentile with the score.
+
+## D-025 · Show the size group of every airport, without changing the score
+
+Date: 2026-12-29
+Decision: Every airport in the list of candidates gets a size group (large, medium, small or very small), its share of all the departing passengers in the country, and its place by overall score among the ranked airports in the same group. The limits between the groups are 1%, 0.25% and 0.05%, the [limits of the FAA](https://www.faa.gov/airports/planning_capacity/categories) for large hub, medium hub, small hub and nonhub, which are set in [the law](https://www.law.cornell.edu/uscode/text/49/47102). The score and the ranking do not change. The model must say that the scale of the expansion is different when it compares airports from different groups.
+Why: The score shows how strong the need for expansion is, not how large the expansion would be. Bangor ranks above Boston, but Boston has about 45 times more passengers. The place inside the group compares each airport with airports of a similar size: Boston is 7 of 30 large airports, and Bangor is 4 of 84 very small ones.
+Rejected: Adding the size to the score, because large airports would then rank higher only for being large. Choosing our own limits, when the FAA already has accepted ones. Saving the size as a column in the database: the calculation takes about 2 milliseconds, and a saved size would be out of date after a change of the period or the limits, until the next run of the ETL.
+Limitation: The groups are calculated from our traffic data for the latest 12 months, and the FAA uses its own count of passenger boardings for a calendar year. An airport close to a limit, such as Bangor with 0.049%, can be in another group in the official FAA list.
+Revisit if: The analysts need the official FAA classification.
+
+## D-026 · Keep the conversations in the memory of the server
+
+Date: 2026-12-29
+Decision: The server gives every new conversation an id and returns it with the answer. A follow-up question sends the id back. The server keeps all the messages of the conversation in memory, with the results of the tools, and sends them to the model before the new question. It keeps up to 100 conversations, and up to 20 questions in each one.
+Why: The assignment asks for follow-up questions, and the model remembers nothing between requests. With the earlier tool results the model can answer a follow-up from the same numbers. Memory needs no other database and no changes to the prepared data.
+Rejected: Saving the conversations in DuckDB, because the chat only reads from it. Sending the whole conversation from the browser, because a user could then change the earlier results. Removing the oldest messages of a long conversation, because the newest Claude models can reject a conversation that was changed.
+Limitation: The conversations are lost when the server stops, and the user must start a new one. Every question sends the whole conversation again, so a long conversation costs more.
+Revisit if: The conversations must survive a restart, or several servers run together.
+
+## D-027 · Answer questions about congestion with operational pressure only
+
+Date: 2026-12-29
+Decision: A second tool returns the detailed numbers of the airports that a question names: operational pressure with the lost minutes and the busiest hours, passenger growth in percent, and saturation. A question about congestion is answered only by the operational pressure. Saturation, passenger growth and the overall score are not used for it.
+Why: Congestion means that the airport is busy, and operational pressure measures it directly, in lost minutes. Saturation shows how full the planes are. The two are only weakly related: the correlation is 0.15 over the 229 ranked airports, and 0.29 over the 30 large ones. Reagan National in Washington (DCA) has more pressure than 96% of the airports, but its saturation is higher than only 21% of them. In a trial, the model compared LAX and SNA by the overall score, which also includes growth, and could not see that the taxi delays at LAX rise by 43% in its busiest hours, and at SNA by 12%.
+Rejected: One congestion score that combines pressure and saturation, the developer's first idea. It would hide which of the two is high, and they need different solutions: more seats, or more room at the airport.
+Limitation: Operational pressure covers only domestic flights of the large airlines, which are 77% of the scheduled departures in Los Angeles and 96% in Santa Ana (August 2026, D-015). The number of passengers is monthly, so it cannot show how full the airport is at a given hour.
+Revisit if: Hourly passenger data becomes available.
+
+## D-028 · Round the numbers once, after the ranking
+
+Date: 2026-12-29
+Decision: The scores and the ranking are calculated with the full numbers. Each service then rounds its whole result to two decimal digits, in one function, before the model or the user sees it. A number below 1 keeps three digits. The model must not round.
+Why: The same question must always show the same numbers, so the rounding is done by the code and not by the model. Rounding after the ranking changes nothing in the order.
+Rejected: Rounding each score to two digits before combining them. In a trial, 13 of the 229 ranked airports moved, by up to 3 places, and several airports got the same score. Asking the model to round, because it could round differently in every answer.
+Limitation: Combining the rounded scores by hand can give a result that differs from the overall score by about 0.01.
+
+## D-029 · Divide the flights by distance, and show cargo separately
+
+Date: 2026-12-29
+Decision: One tool divides the flights out of an airport into short (up to 1,500 km), medium (up to 4,000 km) and long (above 4,000 km). The question can ask for other limits. The answer gives first the percent of all the departing flights, and next to it the percent of scheduled passenger flights and of cargo flights. The percent counts flights, not rows or passengers.
+Why: The limits come from a known international aviation body. IATA, the International Air Transport Association, uses them in its [report about the United States](https://www.iata.org/en/iata-repository/publications/economic-reports/regional-air-connectivity-in-the-united-states/) (note 3). EUROCONTROL also calls flights of more than 4,000 km long-haul. The assignment asks about the flights out of Anchorage, without limiting them to passenger flights. The two numbers are very different there, because Anchorage is a large cargo stop: about 41% of all the flights are long, and about 10% of the scheduled passenger flights.
+Rejected: A tool only for long-haul flights, Claude's first version, because it fits only the example question of the assignment. A tool for each distance, because all of them would repeat the same calculation. A limit of 2,500 miles, because it is our own choice. EUROCONTROL as the source, because it deals with flights in Europe. The limits of the US Environmental Protection Agency (300 and 2,300 miles), because they are meant for calculating emissions. We found no definition by the FAA. Adding the result to the tool of D-027, because that tool already returns many numbers.
+Limitation: IATA has a separate group for flights under 500 km, and we count them as short. There is no single definition of these distances, and the limits change the result. Above 3,000 miles there are about 29% of all the flights out of Anchorage, and 3% of the scheduled passenger flights. The distance is between the two airports, not the route that was flown.
+Revisit if: The analysts use other limits.
+
+## D-030 · Load the runway closures from a file that is written by hand
+
+Date: 2026-12-29
+Decision: Runway closures are kept in a small CSV file in git, one row per closure with its dates, the impact that the FAA expects, and the link and page of the source. The ETL loads and checks it like any other source, into the table `faa_runway_closures`. A closure is in the file when the runway is closed day and night, the dates are clear, and the FAA expects it to reduce the capacity. Closures planned for 2027 are included too. They do not explain the delays in the data, but they show a limit that is coming.
+Why: A closure can explain a large part of the delays, and it is temporary. In San Francisco the average arrival delay caused by the aviation system was 7.3 minutes until March 2026, and 14.7 minutes from April, when two runways closed for about six months. Without this fact, the delays look like a permanent problem.
+Rejected: Writing the closures in the code, because data should be updated without changing code. Reading the FAA reports automatically, because they are only PDF files, and in the extracted text the dates of one project appear next to another project. Limits on the number of flights (such as 72 per hour in Newark), because a limit alone does not show how many more flights the airlines wanted.
+Limitation: The file is updated by hand, from the FAA reports of January, July and October 2026, which cover about 30 large airports. An airport without a row may still have had a closure. Part of the dates were still a plan when the report was published. Closures without clear dates, such as in Dallas/Fort Worth, Washington Dulles and Denver in 2027, are left out. A closure at the same time as a delay does not prove that it caused the delay.
+Revisit if: The FAA publishes the closures as structured data, or the analysis moves to other months.
+
+## D-031 · Answer questions about unmet demand with separate signs, without a number of lost flights
+
+Date: 2026-12-29
+Decision: One tool returns the signs of unmet demand for any airport. The question can have three meanings, and the answer covers all of them. Flights: cancellations caused by the aviation system, and separately the operational pressure. Airlines: the answer says that there is no public data. Passengers: the percent of flights on routes that were at least 90% full in that month. Each number is shown next to the average of the whole country, and with its percentile among the ranked airports. The answer says first how much, and then why. The code decides which signs are above the national average, which one is the clearest, and what a closure explains. The model puts these conclusions into words. Runway closures are shown with the delay on the closure days and on the other days. The signs are not combined into a score.
+Why: No source measures demand that was not met, and the wording of the question is open. A cancelled flight was planned and did not happen. A late flight did happen, so it is a weaker sign. The average occupancy hides the full routes: it is 81.6% in San Francisco, but 11.4% of the flights were on routes that were nearly full, against 6.6% in the whole country. The percentile makes the answer easier to read: that share is higher than in 86% of the ranked airports. The delay in San Francisco was above the average of the whole country also on the days without a closure, so the closure is only a part of the reason. When the model decided what the numbers mean, some of its sentences were not accurate.
+Rejected: Writing the whole answer in the code, because then the model only copies it, and the text is hard to maintain. The average occupancy alone. All the cancellations together, because a technical problem says nothing about the airport. Adding the numbers to the tool of D-027, because a separate tool is easier to follow.
+Limitation: There is no data on how full a single flight was, only a route in a month. The limit of 90% is our own choice. Cancellations and delays cover only the domestic flights of the large airlines. The cause "aviation system" also includes weather that is not extreme. The fares of D-016 are not part of the tool yet.
+Revisit if: Data becomes available on single flights, or on requests of airlines that were refused.

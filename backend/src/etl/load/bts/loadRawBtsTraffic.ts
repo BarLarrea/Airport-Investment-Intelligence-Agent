@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import type { DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../config/businessConfig.js";
-import { t100Config } from "../../../config/sources/t100Config.js";
+import { t100Config } from "../../config/t100Config.js";
 import { unzipCsv } from "./unzipCsv.js";
 
 /** Loads the raw T-100 files of all configured years into the table `raw_bts_traffic`. */
