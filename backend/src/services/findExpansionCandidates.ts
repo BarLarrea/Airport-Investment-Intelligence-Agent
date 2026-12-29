@@ -12,9 +12,9 @@ import {
 
 export interface CandidateSearch {
     /** Two-letter codes, such as ["MA", "CT"]. Without it, the whole country. */
-    states?: string[];
+    states?: string[] | undefined;
     /** The largest number of candidates to return. */
-    limit?: number;
+    limit?: number | undefined;
 }
 
 /** One airport. The scores are from 0 to 100, or null when the data is missing. */

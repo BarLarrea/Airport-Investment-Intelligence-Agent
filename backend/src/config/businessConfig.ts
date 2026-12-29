@@ -109,6 +109,9 @@ export const businessConfig = {
         minPassengers: 100_000,
 
         /** Number of airports in the answer, when the question does not ask for another number. */
-        defaultLimit: 10
+        defaultLimit: 10,
+
+        /** The largest number of airports one question can ask for. */
+        maxLimit: 50
     }
 };
