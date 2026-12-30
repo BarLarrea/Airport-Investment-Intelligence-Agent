@@ -11,8 +11,8 @@
     "build": "tsc",
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc --noEmit && tsc -p tests",
-    "etl": "tsx src/etl/main.ts",
-    "etl:skip-download": "tsx src/etl/main.ts --skip-download",
+    "etl": "tsx src/etl/main.ts && npm run metrics",
+    "etl:skip-download": "tsx src/etl/main.ts --skip-download && npm run metrics",
     "metrics": "tsx src/analytics/materialization/rebuildMetrics.ts",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
