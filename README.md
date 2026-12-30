@@ -56,11 +56,13 @@ Only the API key is required. The other two lines show the default values. To us
 
 ### 3. Build the database
 
-**Option A: use the prepared raw files (recommended).** Download `raw-data.zip` (about 170 MB) from the [release page](https://github.com/BarLarrea/Airport-Investment-Intelligence-Agent/releases/tag/raw-data-2026-09). Extract it into `backend/data`, and build the database from it:
+**Option A: use the prepared raw files (recommended).**
+
+1. Download `raw-data.zip` (about 170 MB) from the [release page](https://github.com/BarLarrea/Airport-Investment-Intelligence-Agent/releases/tag/raw-data-2026-09).
+2. Create the folder `backend/data` and extract the file into it, so that the files are in `backend/data/raw`. Leave the zip files inside it as they are, because the pipeline reads them directly.
+3. Build the database:
 
 ```bash
-mkdir -p data
-unzip ~/Downloads/raw-data.zip -d data
 npm run etl:skip-download
 ```
 
@@ -72,7 +74,7 @@ This runs the whole pipeline except the download, and usually takes less than a 
 npm run etl
 ```
 
-This takes several minutes, depending on your hardware and internet connection.
+This creates the `backend/data` folder automatically and downloads the files into it. It takes several minutes, depending on your hardware and internet connection.
 
 Both options create a local DuckDB file of about 550 MB, and are needed only once.
 
