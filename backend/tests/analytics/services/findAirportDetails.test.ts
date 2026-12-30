@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { materializeMetrics } from "../../../src/analytics/materialization/materializeMetrics.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { findAirportDetails } from "../../../src/analytics/services/findAirportDetails.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
@@ -47,6 +48,7 @@ describe("findAirportDetails", () => {
         await addTraffic("LAX", 2026, 220_000);
         await addFlights("LAX", "08", 10, 6);
         await addFlights("LAX", "09", 16, 6);
+        await materializeMetrics();
 
         const result = await findAirportDetails(["LAX"]);
 
@@ -65,6 +67,14 @@ describe("findAirportDetails", () => {
         assert.equal(airport?.score, 50.6);
         assert.equal(airport?.nationalRank, 1);
         assert.equal(airport?.size?.group, "large");
+
+        // The period appears once in the result, and not again in every airport.
+        assert.ok(airport);
+        assert.equal("period" in airport, false);
+        assert.equal("period" in airport.saturation, false);
+        assert.equal("period" in airport.operationalPressure!, false);
+        assert.equal("latestPeriod" in airport.passengerGrowth!, false);
+        assert.equal("previousPeriod" in airport.passengerGrowth!, false);
     });
 
     test("returns the airports in the requested order, and the codes without data separately", async () => {
@@ -74,6 +84,7 @@ describe("findAirportDetails", () => {
         }
         // In the airport list, but without flights.
         await addAirport("BFM");
+        await materializeMetrics();
 
         const result = await findAirportDetails(["SNA", "ZZZ", "LAX", "BFM"]);
         assert.deepEqual(result.airports.map((airport) => airport.faaCode), ["SNA", "LAX"]);
@@ -85,6 +96,7 @@ describe("findAirportDetails", () => {
         await addTraffic("DHN", 2025, 40_000);
         await addTraffic("DHN", 2026, 44_000);
         await addFlights("DHN", "08", 10, 15);
+        await materializeMetrics();
 
         const { airports } = await findAirportDetails(["DHN"]);
         assert.equal(airports[0]?.name, "NAME");
@@ -97,6 +109,7 @@ describe("findAirportDetails", () => {
         await addAirport("HVN");
         await addTraffic("HVN", 2025, 200_000);
         await addTraffic("HVN", 2026, 200_000);
+        await materializeMetrics();
 
         const { airports } = await findAirportDetails(["HVN"]);
         assert.equal(airports[0]?.operationalPressure, null);

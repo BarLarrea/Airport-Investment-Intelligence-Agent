@@ -5,15 +5,17 @@ import { ZodError } from "zod";
 import { expansionCandidatesTool } from "../../../src/agent/tools/expansionCandidatesTool.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
+import { saveMetricsOfSmallAirport } from "../../saveMetricsOfSmallAirport.js";
 
 describe("expansionCandidatesTool", () => {
-    // The tables are empty, because these tests check only what is searched.
+    // The tables hold one small airport, because these tests check only what is searched.
     // The ranking is checked in the tests of the service.
     before(async () => {
         const database = await DuckDBInstance.create(":memory:");
         const connection = await database.connect();
         await createEmptyTables(connection);
         setConnection(connection);
+        await saveMetricsOfSmallAirport(connection);
     });
 
     const validInputs = [

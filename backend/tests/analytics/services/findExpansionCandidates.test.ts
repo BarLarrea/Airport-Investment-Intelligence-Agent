@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { materializeMetrics } from "../../../src/analytics/materialization/materializeMetrics.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { findExpansionCandidates } from "../../../src/analytics/services/findExpansionCandidates.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
@@ -8,7 +9,7 @@ import { createEmptyTables } from "../../createEmptyTables.js";
 describe("findExpansionCandidates", () => {
     let connection: DuckDBConnection;
 
-    // Every test starts with the three clean tables that the service reads, all empty.
+    // Every test starts with the three clean tables that the metrics are calculated from, all empty.
     beforeEach(async () => {
         const database = await DuckDBInstance.create(":memory:");
         connection = await database.connect();
@@ -49,6 +50,7 @@ describe("findExpansionCandidates", () => {
 
     test("adds the details of the airport to its rounded scores", async () => {
         await addAirport("BOS", "MA", 10);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates();
         // Pressure: 0.3 * 10 / 15 of 100. Overall: 0.6 * 56 + 0.25 * 20 + 0.15 * 50.
@@ -75,6 +77,7 @@ describe("findExpansionCandidates", () => {
         await addAirport("BOS", "MA", 10);
         await addAirport("LAX", "CA", 5);
         await addAirport("BDL", "CT", 0);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates({ states: ["MA", "CT"] });
         const ranks = result.candidates.map(({ faaCode, nationalRank }) => ({ faaCode, nationalRank }));
@@ -91,6 +94,7 @@ describe("findExpansionCandidates", () => {
         await addAirport("BDL", "CT", 0);
         // Has no score, so it is not one of the airports that the others are compared with.
         await addAirport("HVN", "CT", null);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates({ states: ["MA", "CT"] });
         // Only LAX and BDL have less pressure than BOS. The other scores are equal in all the airports.
@@ -113,6 +117,7 @@ describe("findExpansionCandidates", () => {
         await addAirport("HVN", "CT", null, 200_000);
         // Too small for the list, but its passengers are part of the total.
         await addAirport("TNY", "ME", 5, 80_000);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates({ states: ["MA", "VT", "CT"] });
         const sizes = result.candidates.map((airport) => airport.size);
@@ -133,6 +138,7 @@ describe("findExpansionCandidates", () => {
         await addAirport("AAA", "CA", 5);
         await addAirport("BBB", "CA", 15);
         await addAirport("CCC", "CA", 10);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates({ limit: 2 });
         assert.deepEqual(result.candidates.map((airport) => airport.faaCode), ["BBB", "CCC"]);
@@ -141,6 +147,7 @@ describe("findExpansionCandidates", () => {
     test("returns an airport without a score in its own list, with the reason", async () => {
         await addAirport("BOS", "MA", 10);
         await addAirport("HVN", "CT", null);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates();
         assert.deepEqual(result.candidates.map((airport) => airport.faaCode), ["BOS"]);
@@ -154,6 +161,7 @@ describe("findExpansionCandidates", () => {
         await addAirport("BIG", "MA", 5, 100_000);
         await addAirport("TNY", "MA", 15, 99_996);
         await addAirport("TNX", "MA", null, 8_000);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates();
         assert.deepEqual(result.candidates.map((airport) => airport.faaCode), ["BIG"]);
@@ -163,9 +171,27 @@ describe("findExpansionCandidates", () => {
 
     test("returns empty lists for a state without airports", async () => {
         await addAirport("BOS", "MA", 10);
+        await materializeMetrics();
 
         const result = await findExpansionCandidates({ states: ["DE"] });
         assert.deepEqual(result.candidates, []);
         assert.deepEqual(result.unrankedAirports, []);
+    });
+
+    test("returns the period of the saved scores", async () => {
+        await addAirport("BOS", "MA", 10);
+        await materializeMetrics();
+        await connection.run(
+            "UPDATE airport_overall_scores SET period_from = '2024-10', period_to = '2025-09'"
+        );
+
+        const result = await findExpansionCandidates();
+        assert.deepEqual(result.period, { from: "2024-10", to: "2025-09" });
+    });
+
+    test("fails when the metrics were not saved, and does not calculate them", async () => {
+        await addAirport("BOS", "MA", 10);
+
+        await assert.rejects(findExpansionCandidates(), /npm run metrics/);
     });
 });
