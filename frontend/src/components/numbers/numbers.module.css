@@ -152,3 +152,42 @@
 .note a {
     color: var(--color-link);
 }
+
+/* On a phone the text is smaller and the details can take two lines, so more columns fit. */
+@media (max-width: 40rem) {
+    .panel table {
+        font-size: 0.875rem;
+    }
+
+    .panel table :is(th, td) {
+        padding-inline: 0.25rem;
+    }
+
+    .panel table :is(th, td):first-child {
+        padding-inline-start: 0;
+    }
+
+    .panel table :is(th, td):last-child {
+        padding-inline-end: 0;
+    }
+
+    .panel tbody th.part {
+        padding-inline-start: 0.5rem;
+    }
+
+    .panel thead th {
+        font-size: 0.8125rem;
+    }
+
+    .panel thead .code {
+        font-size: 1rem;
+    }
+
+    .panel .detail {
+        font-size: 0.75rem;
+    }
+
+    .panel td.number .detail {
+        white-space: normal;
+    }
+}
