@@ -87,7 +87,7 @@ The number of departing passengers is compared with the year before. No change g
 
 ### Why these weights?
 
-The weights are a business judgment. We compared several sets of weights on the real data, but this does not replace a deeper business analysis. All the weights and limits are in one settings file, so analysts can change them as they learn more.
+The weights are based on business judgment, and were not validated against the results of real investments. We compared several sets of weights on the real data, but this does not replace a deeper business analysis. All the weights and limits are in one settings file, so they can be changed at any time.
 
 #### Example: Bangor and Boston
 
@@ -135,11 +135,14 @@ We compared Claude Opus 5.6 and Claude Haiku 5.5 on the same set of questions. B
 
 ## 5. Key tradeoffs
 
-| Decision                                             | Benefit                                              | Cost                                                                                        |
-| :--------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------ |
-| Prepare the data in advance                          | Fast answers that do not depend on external websites | The data is only as recent as the last pipeline run                                         |
-| Deterministic calculations in code, not in the model | Consistent results that can be tested                | The agent answers only what its tools cover                                                 |
-| Measure congestion only by operational pressure      | A clear meaning: minutes lost at the airport         | Crowding in terminals is not measured. It can only be inferred indirectly, as an assumption |
+| Decision                                              | Instead of                                     | What we gained                                                                   | What we gave up                                                                      |
+| :---------------------------------------------------- | :--------------------------------------------- | :------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| Prepare the data in advance                           | Calling the public websites for every question | Fast answers that do not depend on external websites                             | The data is only as recent as the last pipeline run                                  |
+| Calculate the scores on every server start            | Calculating them only after the pipeline runs  | The scores always match the current weights and formulas                         | The server takes a few more seconds to start                                         |
+| Keep all the data in one local DuckDB file            | A separate database server                     | No separate database server to install or maintain                               | It fits one server, and not several at the same time                                 |
+| Rank airports by need, regardless of their size       | Giving larger airports a higher score          | Small airports with a strong need are not hidden behind large ones               | The score does not show the scale of the investment, so the size is shown next to it |
+| Measure congestion by the minutes lost at the airport | Combining them with how full the flights are   | Congestion has one clear meaning: pressure at the airport itself                 | Terminal crowding and passenger-side congestion are not captured                     |
+| Use Claude Opus 5.6 by default                        | Claude Haiku 5.5                               | Clearer and more accurate explanations, with the same instructions and questions | Cheaper usage (Opus has a higher inference cost per question)                        |
 
 ---
 
@@ -150,5 +153,5 @@ We compared Claude Opus 5.6 and Claude Haiku 5.5 on the same set of questions. B
 - **Domestic delays only.** The delay data covers domestic flights of the large airlines. A delay can also start at another airport.
 - **Unmet demand is not measured directly.** Our data does not include a direct measure of it, so the agent shows signs of it and not a number.
 - **Growth compares two years.** One unusual event can affect the result.
-- **Long haul means more than 4,000 km.** This is the limit used by IATA, and a question can ask for another one.
+- **Long haul means more than 4,000 km.** There is no single binding definition. The project adopts the classification that IATA uses in its [report on air connectivity in the United States](https://www.iata.org/en/iata-repository/publications/economic-reports/regional-air-connectivity-in-the-united-states/) (note 3), and a question can ask for another distance.
 - **Conversations are kept in memory.** This fits a prototype with one server. A production version would save them in a database.
