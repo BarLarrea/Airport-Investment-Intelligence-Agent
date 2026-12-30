@@ -3,8 +3,8 @@ export const claudeConfig = {
     // A secret. It is written only in the .env file, and is needed only for real questions.
     apiKey: process.env.ANTHROPIC_API_KEY,
 
-    // Chosen in the .env file. Without it, the cheapest model is used.
-    model: process.env.CLAUDE_MODEL ?? "claude-haiku-5-5",
+    // Chosen in the .env file. Without it, the model that made fewer mistakes in the evaluation is used.
+    model: process.env.CLAUDE_MODEL ?? "claude-opus-5-6",
 
     // The longest reply, including the thinking of the model.
     maxOutputTokens: 16000,
