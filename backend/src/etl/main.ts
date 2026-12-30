@@ -6,9 +6,9 @@
 
 import { DuckDBInstance } from "@duckdb/node-api";
 import { appConfig } from "../config/appConfig.js";
+import { runStep } from "../runStep.js";
 import { extractSources } from "./extract/extractSources.js";
 import { loadRawTables } from "./load/loadRawTables.js";
-import { runStep } from "./runStep.js";
 import { createCleanTables } from "./transform/createCleanTables.js";
 import { validateRawData } from "./validateRawData.js";
 

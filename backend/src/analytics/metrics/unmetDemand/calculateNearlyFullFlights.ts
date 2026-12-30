@@ -3,8 +3,7 @@
 // month, so all the flights of a nearly full route in that month are counted. The occupancy
 // comes from the saturation, which already calculates it for each route and month.
 
-import { getConnection } from "../../../database/connection.js";
-import { calculateRouteSaturation } from "../saturation/calculateRouteSaturation.js";
+import { calculateRouteSaturation } from "../airportOverallScore/saturation/calculateRouteSaturation.js";
 
 export interface NearlyFullFlights {
     flights: number;
@@ -20,8 +19,7 @@ export interface NearlyFullFlightsResult {
 }
 
 export async function calculateNearlyFullFlights(): Promise<NearlyFullFlightsResult> {
-    const connection = getConnection();
-    const routes = await calculateRouteSaturation(connection);
+    const routes = await calculateRouteSaturation();
     const routesByAirport = Map.groupBy(routes, (route) => route.originFaaCode);
 
     const airports = new Map<string, NearlyFullFlights>();

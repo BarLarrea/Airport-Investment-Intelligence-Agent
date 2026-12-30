@@ -1,6 +1,8 @@
-// Holds the one connection to the DuckDB file. Only the repositories and `metrics/` use it.
-// The ETL opens its own connection, because it writes to the file.
+// Holds the one connection to the DuckDB file. Only the repositories use it. The server opens
+// it for reading, and the calculation of the metrics opens it for writing.
+// The ETL does not use it, and opens its own connection.
 
+import { existsSync } from "node:fs";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { appConfig } from "../config/appConfig.js";
 
@@ -13,6 +15,28 @@ export async function connectToDatabase(): Promise<void> {
     });
     const connection = await database.connect();
     setConnection(connection);
+}
+
+/**
+ * Opens the database file for writing, runs the work and closes the file. Closing writes
+ * everything to the file and releases it for other programs.
+ */
+export async function writeToDatabase(work: () => Promise<void>): Promise<void> {
+    // Without this check, DuckDB would create a new and empty database file.
+    if (!existsSync(appConfig.databaseFile)) {
+        throw new Error("There is no database yet. To create it, run: npm run etl");
+    }
+
+    const database = await DuckDBInstance.create(appConfig.databaseFile);
+    const connection = await database.connect();
+    setConnection(connection);
+    try {
+        await work();
+    } finally {
+        connection.closeSync();
+        database.closeSync();
+        currentConnection = undefined;
+    }
 }
 
 /** Sets the connection directly. The tests use it to work with a small database in memory. */

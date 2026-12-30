@@ -29,7 +29,7 @@ import {
 import {
     findRunwayClosures,
     type RunwayClosure
-} from "../../database/runwayClosureRepository.js";
+} from "../../database/metrics/unmetDemand/runwayClosureRepository.js";
 import { findAirportDetails } from "./findAirportDetails.js";
 import { findExpansionCandidates } from "./findExpansionCandidates.js";
 import { roundNumbers } from "./roundNumbers.js";

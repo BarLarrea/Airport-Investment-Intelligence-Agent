@@ -3,9 +3,8 @@
 // separately. This cause covers air traffic control, heavy traffic and weather that is not
 // extreme. Other cancellations, such as a technical problem, say nothing about the airport.
 
-import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../../config/businessConfig.js";
-import { getConnection } from "../../../database/connection.js";
+import { findCancellations } from "../../../database/metrics/unmetDemand/unmetDemandRepository.js";
 
 export interface Cancellations {
     plannedArrivals: number;
@@ -25,30 +24,13 @@ export interface CancellationsResult {
 export async function calculateCancellations(): Promise<CancellationsResult> {
     const { months } = businessConfig.unmetDemand;
 
-    const connection = getConnection();
-    const result = await connection.runAndReadAll(
-        `--sql
-        SELECT
-            dest_faa_code,
-            CAST(COUNT(*) AS INTEGER) AS planned,
-            CAST(COUNT(*) FILTER (is_cancelled) AS INTEGER) AS cancelled,
-            CAST(COUNT(*) FILTER (
-                is_cancelled AND cancellation_reason = 'air_system'
-            ) AS INTEGER) AS by_air_system
-        FROM bts_flights
-        WHERE list_contains($months, STRFTIME(flight_date, '%Y-%m'))
-          AND dest_faa_code IS NOT NULL
-        GROUP BY dest_faa_code
-        ORDER BY dest_faa_code
-        `,
-        { months: listValue(months) }
-    );
+    const rows = await findCancellations(months);
 
     const airports = new Map<string, Cancellations>();
     let allPlanned = 0;
     let allCancelled = 0;
     let allByAirSystem = 0;
-    for (const row of result.getRowObjectsJson() as any[]) {
+    for (const row of rows) {
         airports.set(
             row.dest_faa_code,
             toCancellations(row.planned, row.cancelled, row.by_air_system)
