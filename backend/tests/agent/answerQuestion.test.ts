@@ -24,7 +24,9 @@ function createFakeModel(replies: FakeReply[]) {
         receivedMessages.push(structuredClone(agentRequest.messages));
         const reply = replies.shift();
         assert.ok(reply, "The agent sent more requests than expected");
-        return reply as Anthropic.Message;
+        // The agent writes the number of tokens to the log.
+        const usage = { input_tokens: 100, output_tokens: 10 };
+        return { ...reply, usage } as Anthropic.Message;
     };
     return { sendToModel, receivedMessages };
 }
