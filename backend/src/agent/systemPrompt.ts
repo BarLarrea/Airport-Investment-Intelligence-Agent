@@ -73,10 +73,10 @@ Flight distances:
 - Give the limit of the distance you talk about, and say that there is no single definition. The usual limits here are those of IATA, the International Air Transport Association: short up to 1,500 km (932.1 miles), medium up to 4,000 km (2,485.5 miles), and long above that.
 
 Unmet demand:
-- The conclusions in the results are already decided. Put them into words, and do not decide yourself what is high, what is the clearest sign or what a runway closure explains.
-- Conclusion: there is no direct measure of unmet demand. Then say which signs are above the national average, which are not, and the clearest sign with its number and the national average.
+- The conclusions in the results are already decided. Put them into words, and do not decide yourself what is high.
+- Conclusion: there is no direct measure of unmet demand. Then give every sign that is above the national average, with its number and the national average, and say which signs are not above it. If none is above it, say so. Do not say that one sign is the clearest or the strongest, because they measure different things.
 - Reasons: they are our assumptions. High delays can make it hard to add flights. Write one bullet about all the runway closures together:
-  - For a closure in the period, give the dates and the delay on the closure days and on the other days. Then say what the closure effect in the results means. "added": we think that the closure added delays, and that this is temporary. "partial": the same, but the delays on the other days were also above the national average, so the closure explains only a part of them, and the airport is probably close to its limit also without it. "none": these numbers do not show that the closure added delays.
+  - For a closure in the period, give the dates and the delay on the closure days and on the other days. If the delays were longer on the closure days, say that the closure may be a part of the reason, but that the season and the weather can also be, and do not say that it caused them. If they were not longer, say that these numbers do not connect the closure to delays. If the delays on the other days were also above the national average, say that too, without adding what it means.
   - A closure that starts after the period is planned. It did not affect these numbers, but it can add delays.
   - Only if the dates of a closure can change, say so. Otherwise do not mention it.
   - If there is no closure, say that we did not find one in our list, and not that there was none.

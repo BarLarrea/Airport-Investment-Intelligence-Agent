@@ -21,15 +21,9 @@ describe("decideUnmetDemandConclusions", () => {
             cancellations: "notAbove",
             airTrafficDelays: "above",
             nearlyFullFlights: "above",
-            clearestSign: "airTrafficDelays",
-            closureEffect: "unknown"
+            delaysOnClosureDays: "unknown",
+            delaysOnOtherDays: "unknown"
         });
-    });
-
-    test("prefers the cancellations as the clearest sign", () => {
-        const manyCancellations = { ...airport, cancelledByAirSystemPercent: 0.5 };
-        const conclusions = decideUnmetDemandConclusions(manyCancellations, national, null);
-        assert.equal(conclusions.clearestSign, "cancellations");
     });
 
     test("separates missing data from a low number", () => {
@@ -41,21 +35,25 @@ describe("decideUnmetDemandConclusions", () => {
         const conclusions = decideUnmetDemandConclusions(withoutFlights, national, null);
         assert.equal(conclusions.cancellations, "unknown");
         assert.equal(conclusions.airTrafficDelays, "unknown");
-        assert.equal(conclusions.clearestSign, "nearlyFullFlights");
+        assert.equal(conclusions.nearlyFullFlights, "above");
     });
 
     // The average of the whole country is 4 minutes.
     const closures = [
-        { minutesOnClosureDays: 15, minutesOnOtherDays: 7, effect: "partial" },
-        { minutesOnClosureDays: 15, minutesOnOtherDays: 3, effect: "added" },
-        { minutesOnClosureDays: 5, minutesOnOtherDays: 7, effect: "none" },
-        { minutesOnClosureDays: null, minutesOnOtherDays: 7, effect: "unknown" }
+        { closureMinutes: 15, otherMinutes: 7, onClosureDays: "longer", onOtherDays: "above" },
+        { closureMinutes: 15, otherMinutes: 3, onClosureDays: "longer", onOtherDays: "notAbove" },
+        { closureMinutes: 5, otherMinutes: 7, onClosureDays: "notLonger", onOtherDays: "above" },
+        { closureMinutes: null, otherMinutes: 7, onClosureDays: "unknown", onOtherDays: "above" }
     ];
-    for (const { effect, ...closureDays } of closures) {
-        const { minutesOnClosureDays, minutesOnOtherDays } = closureDays;
-        test(`${minutesOnClosureDays} minutes on closure days and ${minutesOnOtherDays} on the others: ${effect}`, () => {
+    for (const { closureMinutes, otherMinutes, onClosureDays, onOtherDays } of closures) {
+        test(`${closureMinutes} minutes on closure days and ${otherMinutes} on the others: ${onClosureDays}, ${onOtherDays}`, () => {
+            const closureDays = {
+                minutesOnClosureDays: closureMinutes,
+                minutesOnOtherDays: otherMinutes
+            };
             const conclusions = decideUnmetDemandConclusions(airport, national, closureDays);
-            assert.equal(conclusions.closureEffect, effect);
+            assert.equal(conclusions.delaysOnClosureDays, onClosureDays);
+            assert.equal(conclusions.delaysOnOtherDays, onOtherDays);
         });
     }
 });
