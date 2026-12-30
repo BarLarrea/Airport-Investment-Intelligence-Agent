@@ -12,7 +12,8 @@ interface ExpansionTableProps {
 }
 
 export function ExpansionTable({ result }: ExpansionTableProps) {
-    const { sizeGroupLimits } = result;
+    const { sizeGroupLimits, rankedAirportCount } = result;
+    const shownCount = result.candidates.length;
     const largeFrom = formatPercent(sizeGroupLimits.largeFrom);
     const mediumFrom = formatPercent(sizeGroupLimits.mediumFrom);
     const smallFrom = formatPercent(sizeGroupLimits.smallFrom);
@@ -60,6 +61,12 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
                 </Table>
             </div>
 
+            {rankedAirportCount > shownCount && (
+                <p className={styles.note}>
+                    Showing the {shownCount} highest of {rankedAirportCount} ranked airports in the searched
+                    places. You can ask for more.
+                </p>
+            )}
             <p className={styles.note}>
                 Scores are from 0 to 100. A higher overall score means a stronger need for expansion. The
                 three scores behind it are only signs of that need. Both ranks are the place by overall score

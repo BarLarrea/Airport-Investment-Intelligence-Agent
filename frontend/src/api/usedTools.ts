@@ -49,6 +49,8 @@ export interface ExpansionCandidates {
     period: Period;
     sizeGroupLimits: SizeGroupLimits;
     candidates: ExpansionCandidate[];
+    /** All the ranked airports in the searched places, also the ones that are not in the list. */
+    rankedAirportCount: number;
     unrankedAirports: ExpansionCandidate[];
 }
 
