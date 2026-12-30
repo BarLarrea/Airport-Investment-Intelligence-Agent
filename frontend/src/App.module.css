@@ -1,8 +1,19 @@
-/* The header and the message box stay in place, and only the conversation scrolls. */
+/* The chat fills the page. When the numbers are open, each of the two gets half of it. */
 .page {
+    display: flex;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.page > * {
+    flex: 1 1 50%;
+    min-width: 0;
+}
+
+/* The header and the message box stay in place, and only the conversation scrolls. */
+.chat {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    height: 100dvh;
 }
 
 .content {

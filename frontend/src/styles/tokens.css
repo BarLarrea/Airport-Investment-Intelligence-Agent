@@ -1,7 +1,9 @@
 /* The colors, sizes and fonts of the whole page. The components use only these values. */
 :root {
-    /* The yellow comes from airport signs. It marks the product and work in progress, nothing else. */
+    /* The yellow comes from airport signs. It marks the product, the main action, the airports
+       that a table is about, and work in progress. The text on it is always dark. */
     --color-signal: #ffc20e;
+    --color-on-signal: #10161d;
 
     --color-ink: #10161d;
     --color-ink-soft: #36414c;
@@ -34,4 +36,31 @@
     /* The width of the conversation. Longer lines are hard to read. */
     --content-width: 46rem;
     --page-gutter: 1.25rem;
+
+    /* The first line of the numbers has the height of the header, so they look like one line. */
+    --header-height: 4rem;
+}
+
+@media (min-width: 1200px) {
+    :root {
+        --page-gutter: 2rem;
+    }
+}
+
+/* The exact numbers are on a dark background. The same names have other values there. */
+[data-theme="dark"] {
+    --color-ink: #ffffff;
+    --color-ink-soft: #c3cdd6;
+    --color-ink-faint: #aab6c1;
+
+    --color-page: #10161d;
+    --color-tint: #2b3640;
+    --color-line: #2b3640;
+    --color-line-strong: #56646f;
+
+    --color-link: #ffc20e;
+    --color-focus: #ffc20e;
+
+    background: var(--color-page);
+    color: var(--color-ink);
 }

@@ -1,12 +1,10 @@
 /* Shared by all the tables of exact numbers. */
 .panel {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1rem 1.125rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-large);
     font-variant-numeric: tabular-nums;
+}
+
+.panel + .panel {
+    margin-top: 2.5rem;
 }
 
 .header {
@@ -15,15 +13,23 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 0 1rem;
+    margin-bottom: 1rem;
     color: var(--color-ink-faint);
-    font-size: var(--text-small);
+    font-size: 0.9375rem;
 }
 
 .header h2 {
     margin: 0;
     color: var(--color-ink);
-    font-size: 0.9375rem;
+    font-size: 1.625rem;
     font-weight: var(--weight-strong);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.panel thead th {
+    padding-block: 0.5rem;
+    vertical-align: bottom;
 }
 
 .panel tbody th {
@@ -31,6 +37,11 @@
     color: var(--color-ink);
     font-size: inherit;
     font-weight: var(--weight-medium);
+}
+
+/* A short table has free space under it, so its rows are higher. */
+.panel tbody:not(:has(> tr:nth-child(9))) > tr > * {
+    padding-block: 0.75rem;
 }
 
 .panel th.number,
@@ -44,21 +55,45 @@
     font-weight: var(--weight-text);
 }
 
+/* The code of an airport looks like a sign in a terminal. */
 .code {
+    display: inline-block;
+    min-width: 3.1rem;
+    padding: 0.08rem 0.45rem;
+    border-radius: 0.25rem;
+    background: var(--color-tint);
     color: var(--color-ink);
     font-weight: var(--weight-strong);
+    text-align: center;
+}
+
+/* Yellow marks the airports of the question, and the first airport of a ranking. */
+.panel thead .code,
+.panel tbody tr:first-child .code {
+    background: var(--color-signal);
+    color: var(--color-on-signal);
+}
+
+.panel thead .code {
+    margin-bottom: 0.25rem;
+    padding: 0.15rem 0.6rem;
+    font-size: 1.25rem;
 }
 
 .strong {
-    font-weight: var(--weight-strong);
+    font-weight: 720;
 }
 
 /* The small line under a number or a name. */
 .detail {
     display: block;
     color: var(--color-ink-faint);
-    font-size: var(--text-small);
+    font-size: 0.875rem;
     font-weight: var(--weight-text);
+}
+
+.code + .detail {
+    margin-top: 0.15rem;
 }
 
 .panel td.number .detail {
@@ -70,12 +105,36 @@
     text-transform: uppercase;
 }
 
-/* Smaller gaps between the columns, so that a table with many of them fits the page. */
+/* Smaller text and gaps, so that a table with many columns fits half a screen. */
+.manyColumns table {
+    font-size: 0.9rem;
+}
+
 .manyColumns table :is(th, td) {
-    padding-inline: 0.375rem;
+    padding-inline: 0.27rem;
+}
+
+.manyColumns thead th {
+    font-size: 0.79rem;
+    line-height: 1.3;
 }
 
 .manyColumns td {
+    white-space: nowrap;
+}
+
+.manyColumns .strong {
+    font-size: 1rem;
+}
+
+.manyColumns .code {
+    min-width: 2.8rem;
+    padding: 0 0.35rem;
+}
+
+.manyColumns .detail {
+    font-size: 0.8rem;
+    letter-spacing: -0.01em;
     white-space: nowrap;
 }
 
@@ -84,8 +143,9 @@
 }
 
 .note {
+    margin-top: 0.5rem;
     color: var(--color-ink-faint);
-    font-size: var(--text-small);
+    font-size: 0.875rem;
     line-height: 1.5;
 }
 

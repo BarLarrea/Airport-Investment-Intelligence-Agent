@@ -13,7 +13,7 @@ interface MessageListProps {
 }
 
 export function MessageList({ conversation }: MessageListProps) {
-    const { messages, isWaiting, error, retry, startOver } = conversation;
+    const { messages, isWaiting, error, openAnswer, openNumbers, retry, startOver } = conversation;
     const lastQuestion = useRef<HTMLDivElement>(null);
 
     // Shows the last question at the top, so a long answer is read from its beginning.
@@ -30,8 +30,9 @@ export function MessageList({ conversation }: MessageListProps) {
                     return (
                         <AgentMessage
                             key={index}
-                            text={message.text}
-                            usedTools={message.usedTools}
+                            answer={message}
+                            isOpen={message === openAnswer}
+                            onOpen={() => openNumbers(message)}
                         />
                     );
                 }
