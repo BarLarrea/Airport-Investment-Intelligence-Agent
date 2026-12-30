@@ -1,4 +1,4 @@
-// The message box at the bottom. Enter sends the question, and Shift with Enter adds a line.
+// The message box. Enter sends the question, and Shift with Enter adds a line.
 
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from "react";
 import { Icon } from "../shared/Icon";
@@ -68,9 +68,6 @@ export function MessageInput({ isWaiting, onSend }: MessageInputProps) {
                     <Icon name="arrowUp" />
                 </button>
             </div>
-            <p className={styles.note}>
-                The scores show a need for expansion. They do not include costs or income.
-            </p>
         </form>
     );
 }

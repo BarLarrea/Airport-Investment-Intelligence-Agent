@@ -9,7 +9,7 @@
     display: flex;
     align-items: flex-end;
     gap: 0.5rem;
-    padding: 0.375rem;
+    padding: var(--message-box-padding, 0.375rem);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-large);
     background: var(--color-page);
@@ -53,12 +53,4 @@
 
 .send:disabled {
     cursor: default;
-}
-
-.note {
-    margin-top: 0.75rem;
-    color: var(--color-ink-faint);
-    font-size: var(--text-small);
-    line-height: 1.4;
-    text-align: center;
 }

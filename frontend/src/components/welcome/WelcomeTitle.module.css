@@ -1,0 +1,26 @@
+.welcome {
+    padding: 1.5rem var(--page-gutter);
+    text-align: center;
+}
+
+.title {
+    max-width: 46rem;
+    margin: 0 auto;
+    font-size: var(--text-title);
+    font-weight: var(--weight-strong);
+    letter-spacing: -0.03em;
+    line-height: 1.06;
+    text-wrap: balance;
+    /* A thin yellow line around the letters. It is drawn first, so only its outer half shows. */
+    -webkit-text-stroke: 0.075rem var(--color-signal);
+    paint-order: stroke fill;
+}
+
+.description {
+    max-width: 35rem;
+    margin: 1.25rem auto 0;
+    color: var(--color-ink-soft);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    text-wrap: balance;
+}

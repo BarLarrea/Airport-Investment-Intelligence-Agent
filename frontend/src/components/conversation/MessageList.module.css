@@ -1,3 +1,9 @@
+.scroll {
+    border-bottom: 1px solid var(--color-line);
+    overflow-y: auto;
+    scrollbar-gutter: stable both-edges;
+}
+
 .list {
     display: flex;
     flex-direction: column;

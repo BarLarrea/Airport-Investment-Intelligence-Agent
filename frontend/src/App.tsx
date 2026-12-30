@@ -1,12 +1,15 @@
 // The whole page: the chat, and on a wide screen also the exact numbers next to it.
-// The chat has the header, the conversation or the welcome screen, and the message box.
+// The message box is in the middle of the first screen. When the conversation starts, it moves
+// to the bottom, under the messages.
 
 import styles from "./App.module.css";
 import { MessageInput } from "./components/conversation/MessageInput";
 import { MessageList } from "./components/conversation/MessageList";
 import { Header } from "./components/header/Header";
+import { UsMap } from "./components/map/UsMap";
 import { NumbersPanel } from "./components/numbers/NumbersPanel";
-import { WelcomeScreen } from "./components/welcome/WelcomeScreen";
+import { ExampleQuestions } from "./components/welcome/ExampleQuestions";
+import { WelcomeTitle } from "./components/welcome/WelcomeTitle";
 import { useConversation } from "./hooks/useConversation";
 import { useWideScreen } from "./hooks/useWideScreen";
 
@@ -19,14 +22,21 @@ export function App() {
     return (
         <div className={styles.page}>
             <div className={styles.chat}>
+                <UsMap showsFlight={!hasStarted} />
                 <Header canStartOver={hasStarted} onStartOver={conversation.startOver} />
 
-                <main className={styles.content}>
-                    {!hasStarted && <WelcomeScreen onAsk={conversation.ask} />}
+                <main className={hasStarted ? styles.conversation : styles.welcome}>
+                    {!hasStarted && <WelcomeTitle />}
                     {hasStarted && <MessageList conversation={conversation} />}
-                </main>
 
-                <MessageInput isWaiting={conversation.isWaiting} onSend={conversation.ask} />
+                    <MessageInput isWaiting={conversation.isWaiting} onSend={conversation.ask} />
+
+                    {!hasStarted && <ExampleQuestions onAsk={conversation.ask} />}
+
+                    <p className={styles.note}>
+                        The scores show a need for expansion. They do not include costs or income.
+                    </p>
+                </main>
             </div>
 
             {isWide && openAnswer !== null && <NumbersPanel answer={openAnswer} />}
