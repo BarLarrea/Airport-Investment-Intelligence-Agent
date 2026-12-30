@@ -7,6 +7,7 @@ import {
     isConversationFull,
     startConversation
 } from "../agent/conversationStore.js";
+import { logAnswered, logFailed } from "../agent/questionLog.js";
 
 /**
  * Expects { "message": "...", "conversationId": "..." }.
@@ -43,11 +44,13 @@ export async function answerChatMessage(
         return;
     }
 
+    const startTime = Date.now();
     try {
         const agentAnswer = await answerQuestion(message, conversationId);
+        logAnswered(conversationId, startTime);
         res.json({ conversationId, ...agentAnswer });
     } catch (err) {
-        console.error("The question was not answered:", err);
+        logFailed(conversationId, startTime, err);
         res.status(500).json({
             error: "The question could not be answered. Please try again."
         });

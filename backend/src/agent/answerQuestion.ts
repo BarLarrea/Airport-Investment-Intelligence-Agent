@@ -8,6 +8,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { agentConfig } from "./agentConfig.js";
 import { sendToClaude } from "./anthropicClient.js";
 import { getMessages, saveAnsweredQuestion } from "./conversationStore.js";
+import { logModelReply, logToolRun } from "./questionLog.js";
 import { systemPrompt } from "./systemPrompt.js";
 import { runTool, toolDefinitions } from "./tools/runTool.js";
 
@@ -37,12 +38,14 @@ export async function answerQuestion(
     const timeLimit = AbortSignal.timeout(agentConfig.timeLimitMs);
 
     for (let step = 1; step <= agentConfig.maxSteps; step++) {
+        const requestTime = Date.now();
         const reply = await sendToModel({
             systemPrompt,
             messages,
             tools: toolDefinitions,
             timeLimit
         });
+        logModelReply(conversationId, step, reply.stop_reason, reply.usage, requestTime);
 
         // The model finished, so this is the answer. It joins the conversation unchanged.
         if (reply.stop_reason === "end_turn") {
@@ -59,7 +62,11 @@ export async function answerQuestion(
         }
 
         // The model asked for tools. Its request and our results join the conversation.
-        const toolResults = await runRequestedTools(reply.content, usedTools);
+        const toolResults = await runRequestedTools(
+            conversationId,
+            reply.content,
+            usedTools
+        );
         messages.push({ role: "assistant", content: reply.content });
         messages.push({ role: "user", content: toolResults });
     }
@@ -71,6 +78,7 @@ export async function answerQuestion(
 
 /** Runs every tool in the reply, adds the successful ones to usedTools, and returns the results for the model. */
 async function runRequestedTools(
+    conversationId: string,
     replyContent: Anthropic.ContentBlock[],
     usedTools: UsedTool[]
 ): Promise<Anthropic.ToolResultBlockParam[]> {
@@ -81,8 +89,11 @@ async function runRequestedTools(
             continue;
         }
 
-        // The id tells the model which of its requests the result belongs to.
+        const toolTime = Date.now();
         const outcome = await runTool(block.name, block.input);
+        logToolRun(conversationId, block.name, block.input, outcome, toolTime);
+
+        // The id tells the model which of its requests the result belongs to.
         if (outcome.succeeded) {
             usedTools.push({ name: block.name, result: outcome.result });
             toolResults.push({

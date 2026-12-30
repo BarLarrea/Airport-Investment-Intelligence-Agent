@@ -12,6 +12,15 @@ interface ChatAnswer {
     usedTools: unknown[];
 }
 
+/** A reply of the model that holds only text, with the parts that the agent reads. */
+function textReply(text: string): Response {
+    return Response.json({
+        stop_reason: "end_turn",
+        content: [{ type: "text", text }],
+        usage: { input_tokens: 100, output_tokens: 10 }
+    });
+}
+
 describe("POST /api/chat", () => {
     const realFetch = globalThis.fetch;
     const realKey = claudeConfig.apiKey;
@@ -54,11 +63,7 @@ describe("POST /api/chat", () => {
     }
 
     test("returns the answer of the agent", async () => {
-        modelReply = () =>
-            Response.json({
-                stop_reason: "end_turn",
-                content: [{ type: "text", text: "I rank airports." }]
-            });
+        modelReply = () => textReply("I rank airports.");
 
         const response = await sendJson({ message: "What can you do?" });
 
@@ -69,8 +74,7 @@ describe("POST /api/chat", () => {
     });
 
     test("continues a conversation until it is full", async () => {
-        modelReply = () =>
-            Response.json({ stop_reason: "end_turn", content: [{ type: "text", text: "Yes." }] });
+        modelReply = () => textReply("Yes.");
 
         const first = await sendJson({ message: "Maine?" });
         const { conversationId } = (await first.json()) as ChatAnswer;
@@ -104,6 +108,8 @@ describe("POST /api/chat", () => {
         const { error } = (await response.json()) as { error: string };
         assert.equal(error, "The question could not be answered. Please try again.");
         assert.equal(printedErrors.mock.callCount(), 1);
+        const [printedText] = printedErrors.mock.calls[0]!.arguments;
+        assert.match(printedText, /^\[[0-9a-f]{8}\] Not answered, failed after/);
     });
 
     const invalidBodies = [{}, { message: "" }, { message: "   " }, { message: 5 }];

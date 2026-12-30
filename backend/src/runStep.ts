@@ -34,8 +34,8 @@ export function describeError(err: unknown): string {
     return err.message;
 }
 
-/** Two decimal digits, because some steps take less than a second. */
-function secondsSince(startTime: number): string {
+/** Two decimal digits, because some steps take less than a second. The log of the agent also uses it. */
+export function secondsSince(startTime: number): string {
     const seconds = (Date.now() - startTime) / 1000;
     return seconds.toFixed(2);
 }

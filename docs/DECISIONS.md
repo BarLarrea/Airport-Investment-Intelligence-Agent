@@ -350,3 +350,12 @@ Why: The model explains the weights that are in `businessConfig`, but the scores
 Rejected: Saving the settings in the database, comparing them on start, and then stopping the server, writing a warning or calculating again only after a change. It needs another table, and it does not notice a change in the code of a formula, or new data when the metrics failed after the ETL. Adding `npm run metrics` to the `npm run dev` command, because `tsx watch` starts the server again after every saved file without running the whole command.
 Limitation: In development, every saved code file starts the server again, so it also takes about 3 seconds longer. The server writes to the database file when it starts, so it cannot start while another program has the file open, such as a second server. A failure in the calculation stops the start.
 Revisit if: The calculation becomes much longer, or several servers must use the same database file. Then calculate again only after a change in the settings, the formulas or the data.
+
+## D-036 · Write a log of every question to the terminal
+
+Date: 2026-12-30
+Decision: For every question the server prints one line for each reply of the model (the step, why it stopped, the time and the tokens), one line for each tool (its input, the time, and the reason when the input was wrong), and one line for the end, with the whole time or the full error. Every line starts with the first eight characters of the conversation id. All the lines are written in `agent/questionLog.ts`. The response to the client does not change.
+Why: A question that was answered left nothing in the log, an error did not say which conversation it belongs to, and a wrong input that the model corrected was not visible at all. Now it is possible to see why an answer was slow, expensive or wrong. The id separates conversations that run together.
+Rejected: A logging library, OpenTelemetry, a dashboard, or saving the log in the database, because one server in a prototype does not need them. Returning the tokens and the times to the client, because only the developer needs them.
+Limitation: The log is lost when the terminal closes. The text of the question and of the answer is not written, to keep it private, so the log alone does not show what was asked. Requests that are rejected before the agent, such as an empty message, are not in the log.
+Revisit if: The server runs in production, or the use of tokens must be followed over time.
