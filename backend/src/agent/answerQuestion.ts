@@ -45,7 +45,13 @@ export async function answerQuestion(
             tools: toolDefinitions,
             timeLimit
         });
-        logModelReply(conversationId, step, reply.stop_reason, reply.usage, requestTime);
+        logModelReply(
+            conversationId,
+            step,
+            reply.stop_reason,
+            reply.usage,
+            requestTime
+        );
 
         // The model finished, so this is the answer. It joins the conversation unchanged.
         if (reply.stop_reason === "end_turn") {
