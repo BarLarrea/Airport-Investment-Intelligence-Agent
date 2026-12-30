@@ -56,17 +56,25 @@ Only the API key is required. The other two lines show the default values. To us
 
 ### 3. Build the database
 
+**Option A: use the prepared raw files (recommended).** Download `raw-data.zip` (about 170 MB) from the [release page](https://github.com/BarLarrea/Airport-Investment-Intelligence-Agent/releases/tag/raw-data-2026-09). Extract it into `backend/data`, and build the database from it:
+
+```bash
+mkdir -p data
+unzip ~/Downloads/raw-data.zip -d data
+npm run etl:skip-download
+```
+
+This runs the whole pipeline except the download, and usually takes less than a minute.
+
+**Option B: download everything from the public sources.**
+
 ```bash
 npm run etl
 ```
 
-This downloads the public data and builds a local DuckDB file of about 1 GB. It takes several minutes, depending on your hardware and internet connection, and is needed only once.
+This takes several minutes, depending on your hardware and internet connection.
 
-If the raw files are already on your computer, you can build the database again without downloading them:
-
-```bash
-npm run etl:skip-download
-```
+Both options create a local DuckDB file of about 550 MB, and are needed only once.
 
 ### 4. Start the backend
 
@@ -106,7 +114,7 @@ docs/                  The design document
 frontend/              The chat page (React)
 ```
 
-The `data` folder is created by the first run of `npm run etl`.
+The `data` folder is created when you build the database.
 
 ## Agent logs
 
