@@ -3,7 +3,7 @@
 // score, because the same flights are already counted in the yearly excess taxi time.
 
 import { listValue, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../../config/businessConfig.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
 import { peakHoursSql } from "./peakHoursSql.js";
 
 /** Excess taxi time in one group of hours. Null when a direction has no flights. */

@@ -3,7 +3,7 @@
 // (landing to gate) are measured separately, and each is half of the result.
 
 import { listValue, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../../config/businessConfig.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
 import { excessTaxiSql } from "./excessTaxiSql.js";
 
 /** Taxi time in one direction. */

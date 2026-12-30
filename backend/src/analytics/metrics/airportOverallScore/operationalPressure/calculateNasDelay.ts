@@ -5,7 +5,7 @@
 // their way to it are held back, often before they take off.
 
 import { listValue, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../../config/businessConfig.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
 import { nasDelaySql } from "./nasDelaySql.js";
 
 export interface NasDelay {

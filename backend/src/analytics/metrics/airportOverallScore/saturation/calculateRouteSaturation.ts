@@ -6,7 +6,7 @@
 //    (the share of the 12 months with at least 85% occupancy).
 
 import { listValue, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../../config/businessConfig.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
 import { routeSaturationSql } from "./routeSaturationSql.js";
 
 /** One route: from an airport to a destination. The three parts are from 0 to 100. */

@@ -8,9 +8,9 @@
 // A high score does not show what caused the delay, or whether more gates or runways
 // would solve it.
 
-import { businessConfig } from "../../../config/businessConfig.js";
-import { getConnection } from "../../../database/connection.js";
-import { toPeriod, type Period } from "../period.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
+import { getConnection } from "../../../../database/connection.js";
+import { toPeriod, type Period } from "../../period.js";
 import { calculateExcessTaxi, type ExcessTaxi } from "./calculateExcessTaxi.js";
 import { calculateNasDelay, type NasDelay } from "./calculateNasDelay.js";
 import {

@@ -5,7 +5,7 @@
 import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../../config/businessConfig.js";
 import { getConnection } from "../../../database/connection.js";
-import { flightsSql } from "../operationalPressure/flightsSql.js";
+import { flightsSql } from "../airportOverallScore/operationalPressure/flightsSql.js";
 
 /** NAS delay in minutes for each arrival. Null when no flight landed on such days. */
 export interface ClosureDaysComparison {

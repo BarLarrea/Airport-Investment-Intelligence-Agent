@@ -7,9 +7,9 @@
 // Growth counts people who flew. It does not show how many more wanted to fly.
 
 import { listValue } from "@duckdb/node-api";
-import { businessConfig } from "../../../config/businessConfig.js";
-import { getConnection } from "../../../database/connection.js";
-import { toPeriod, type Period } from "../period.js";
+import { businessConfig } from "../../../../config/businessConfig.js";
+import { getConnection } from "../../../../database/connection.js";
+import { toPeriod, type Period } from "../../period.js";
 import { passengerGrowthSql } from "./passengerGrowthSql.js";
 
 /** The totals of the two years, and the change between them. */

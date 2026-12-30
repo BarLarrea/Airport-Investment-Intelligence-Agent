@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
-import { businessConfig } from "../../../../src/config/businessConfig.js";
-import { setConnection } from "../../../../src/database/connection.js";
-import { calculateOperationalPressure } from "../../../../src/analytics/metrics/operationalPressure/calculateOperationalPressure.js";
+import { businessConfig } from "../../../../../src/config/businessConfig.js";
+import { setConnection } from "../../../../../src/database/connection.js";
+import { calculateOperationalPressure } from "../../../../../src/analytics/metrics/airportOverallScore/operationalPressure/calculateOperationalPressure.js";
 
 describe("calculateOperationalPressure", () => {
     const settings = businessConfig.operationalPressure;

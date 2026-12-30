@@ -4,7 +4,7 @@
 // comes from the saturation, which already calculates it for each route and month.
 
 import { getConnection } from "../../../database/connection.js";
-import { calculateRouteSaturation } from "../saturation/calculateRouteSaturation.js";
+import { calculateRouteSaturation } from "../airportOverallScore/saturation/calculateRouteSaturation.js";
 
 export interface NearlyFullFlights {
     flights: number;

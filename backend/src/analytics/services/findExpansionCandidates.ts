@@ -7,10 +7,13 @@ import { businessConfig } from "../../config/businessConfig.js";
 import {
     calculateOverallScore,
     type AirportOverallScore
-} from "../metrics/calculateOverallScore.js";
+} from "../metrics/airportOverallScore/calculateOverallScore.js";
 import type { Period } from "../metrics/period.js";
 import { calculatePercentile } from "../metrics/calculatePercentile.js";
-import { calculateSizeGroup, type SizeGroup } from "../metrics/calculateSizeGroup.js";
+import {
+    calculateSizeGroup,
+    type SizeGroup
+} from "../metrics/calculateSizeGroup.js";
 import {
     findAirports,
     type Airport
@@ -75,7 +78,9 @@ export async function findExpansionCandidates(
     const largeScores = scores.filter(
         (airport) => airport.passengers >= minPassengers
     );
-    const rankedScores = largeScores.filter((airport) => airport.score !== null);
+    const rankedScores = largeScores.filter(
+        (airport) => airport.score !== null
+    );
 
     // All the airports with traffic, also the ones that are too small for the list.
     let totalPassengers = 0;
@@ -126,11 +131,15 @@ function compareWithRanked(
         (ranked) => ranked.scoreParts.passengerGrowth
     );
 
-    const { saturation, operationalPressure, passengerGrowth } = airport.scoreParts;
+    const { saturation, operationalPressure, passengerGrowth } =
+        airport.scoreParts;
     return {
         overall: calculatePercentile(airport.score, overallScores),
         saturation: calculatePercentile(saturation, saturationScores),
-        operationalPressure: calculatePercentile(operationalPressure, pressureScores),
+        operationalPressure: calculatePercentile(
+            operationalPressure,
+            pressureScores
+        ),
         passengerGrowth: calculatePercentile(passengerGrowth, growthScores)
     };
 }

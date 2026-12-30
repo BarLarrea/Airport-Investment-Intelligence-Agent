@@ -2,7 +2,7 @@
 // one airport can be compared with it.
 
 import { getConnection } from "../../../database/connection.js";
-import { calculateNasDelay } from "../operationalPressure/calculateNasDelay.js";
+import { calculateNasDelay } from "../airportOverallScore/operationalPressure/calculateNasDelay.js";
 
 /** Returns minutes for each arrival, or null when there are no arrivals. */
 export async function calculateNationalNasDelay(): Promise<number | null> {

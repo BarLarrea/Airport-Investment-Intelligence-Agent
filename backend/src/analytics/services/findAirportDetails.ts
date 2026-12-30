@@ -4,15 +4,15 @@
 import {
     calculateOperationalPressure,
     type AirportOperationalPressure
-} from "../metrics/operationalPressure/calculateOperationalPressure.js";
+} from "../metrics/airportOverallScore/operationalPressure/calculateOperationalPressure.js";
 import {
     calculatePassengerGrowth,
     type AirportGrowth
-} from "../metrics/passengerGrowth/calculatePassengerGrowth.js";
+} from "../metrics/airportOverallScore/passengerGrowth/calculatePassengerGrowth.js";
 import {
     calculateSaturation,
     type AirportSaturation
-} from "../metrics/saturation/calculateSaturation.js";
+} from "../metrics/airportOverallScore/saturation/calculateSaturation.js";
 import type { Period } from "../metrics/period.js";
 import {
     findAirports,

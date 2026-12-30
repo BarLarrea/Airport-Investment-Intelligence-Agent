@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
-import { setConnection } from "../../../../src/database/connection.js";
-import { calculatePassengerGrowth } from "../../../../src/analytics/metrics/passengerGrowth/calculatePassengerGrowth.js";
+import { setConnection } from "../../../../../src/database/connection.js";
+import { calculatePassengerGrowth } from "../../../../../src/analytics/metrics/airportOverallScore/passengerGrowth/calculatePassengerGrowth.js";
 
 describe("calculatePassengerGrowth", () => {
     let connection: DuckDBConnection;

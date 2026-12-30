@@ -4,10 +4,10 @@
 // A high score shows a strong need compared with the size of the airport. It does not
 // include costs or income, so it does not prove that an investment is profitable.
 
-import { businessConfig } from "../../config/businessConfig.js";
+import { businessConfig } from "../../../config/businessConfig.js";
 import { calculateOperationalPressure } from "./operationalPressure/calculateOperationalPressure.js";
 import { calculatePassengerGrowth } from "./passengerGrowth/calculatePassengerGrowth.js";
-import { toPeriod, type Period } from "./period.js";
+import { toPeriod, type Period } from "../period.js";
 import { calculateSaturation } from "./saturation/calculateSaturation.js";
 
 /** The three scores, from 0 to 100, before the weights. Null when the data is missing. */
