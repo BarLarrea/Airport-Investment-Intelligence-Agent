@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit && tsc -p tests",
     "etl": "tsx src/etl/main.ts",
     "etl:skip-download": "tsx src/etl/main.ts --skip-download",
+    "metrics": "tsx src/analytics/materialization/rebuildMetrics.ts",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
