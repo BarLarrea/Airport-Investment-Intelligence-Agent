@@ -2,7 +2,7 @@
 // shared steps in `flightsSql.ts`, and here they are grouped by where they landed.
 // The names that start with $ are filled from `businessConfig`.
 
-import { flightsSql } from "./flightsSql.js";
+import { flightsSql } from "../../../flightsSql.js";
 
 export const nasDelaySql = `--sql
     WITH ${flightsSql}

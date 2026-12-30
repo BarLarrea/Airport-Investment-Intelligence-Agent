@@ -4,9 +4,8 @@
 // It is counted where the flight landed: when an airport is overloaded, the flights on
 // their way to it are held back, often before they take off.
 
-import { listValue, type DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { nasDelaySql } from "./nasDelaySql.js";
+import { findNasDelay } from "../../../../database/metrics/airportOverallScore/readCleanData/readCleanDataRepository.js";
 
 export interface NasDelay {
     /** Null when no flight landed at the airport. */
@@ -18,18 +17,13 @@ export interface NasDelay {
 }
 
 /** Returns the NAS delay of every airport, by its FAA code. */
-export async function calculateNasDelay(
-    connection: DuckDBConnection
-): Promise<Map<string, NasDelay>> {
+export async function calculateNasDelay(): Promise<Map<string, NasDelay>> {
     const { months, delayCauseFrom } = businessConfig.operationalPressure;
 
-    const result = await connection.runAndReadAll(
-        nasDelaySql,
-        { months: listValue(months), delayCauseFrom }
-    );
+    const rows = await findNasDelay(months, delayCauseFrom);
 
     const airports = new Map<string, NasDelay>();
-    for (const row of result.getRowObjectsJson() as any[]) {
+    for (const row of rows) {
         airports.set(row.faa_code, {
             minutesPerArrival: row.minutes_per_arrival,
             totalMinutes: row.total_minutes,

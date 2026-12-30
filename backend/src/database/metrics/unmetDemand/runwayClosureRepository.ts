@@ -1,6 +1,6 @@
 // Reads the runway closures from the clean table `faa_runway_closures`.
 
-import { getConnection } from "./connection.js";
+import { getConnection } from "../../connection.js";
 
 export interface RunwayClosure {
     faaCode: string;

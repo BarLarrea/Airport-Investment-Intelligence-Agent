@@ -9,7 +9,6 @@
 // would solve it.
 
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { getConnection } from "../../../../database/connection.js";
 import { toPeriod, type Period } from "../../period.js";
 import { calculateExcessTaxi, type ExcessTaxi } from "./calculateExcessTaxi.js";
 import { calculateNasDelay, type NasDelay } from "./calculateNasDelay.js";
@@ -45,10 +44,9 @@ export interface OperationalPressure {
 export async function calculateOperationalPressure(): Promise<OperationalPressure> {
     const { months } = businessConfig.operationalPressure;
 
-    const connection = getConnection();
-    const excessTaxi = await calculateExcessTaxi(connection);
-    const nasDelay = await calculateNasDelay(connection);
-    const peakHoursComparison = await comparePeakHours(connection);
+    const excessTaxi = await calculateExcessTaxi();
+    const nasDelay = await calculateNasDelay();
+    const peakHoursComparison = await comparePeakHours();
 
     // Every measure returns the same airports, so each code is found in all three.
     const faaCodes = [...excessTaxi.keys()];

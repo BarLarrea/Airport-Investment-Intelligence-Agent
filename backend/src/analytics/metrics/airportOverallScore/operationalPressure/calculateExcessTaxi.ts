@@ -2,9 +2,8 @@
 // takes than when the way is nearly free. Taxi out (gate to takeoff) and taxi in
 // (landing to gate) are measured separately, and each is half of the result.
 
-import { listValue, type DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { excessTaxiSql } from "./excessTaxiSql.js";
+import { findExcessTaxi } from "../../../../database/metrics/airportOverallScore/readCleanData/readCleanDataRepository.js";
 
 /** Taxi time in one direction. */
 export interface TaxiDirection {
@@ -22,33 +21,40 @@ export interface ExcessTaxi {
 }
 
 /** Returns the excess taxi time of every airport, by its FAA code. */
-export async function calculateExcessTaxi(
-    connection: DuckDBConnection
-): Promise<Map<string, ExcessTaxi>> {
+export async function calculateExcessTaxi(): Promise<Map<string, ExcessTaxi>> {
     const { months, baselinePercentile } = businessConfig.operationalPressure;
 
-    const result = await connection.runAndReadAll(
-        excessTaxiSql,
-        { months: listValue(months), baselinePercentile }
-    );
+    const rows = await findExcessTaxi(months, baselinePercentile);
 
     const airports = new Map<string, ExcessTaxi>();
-    for (const row of result.getRowObjectsJson() as any[]) {
-        const taxiIn = {
-            baselineMinutes: row.in_baseline,
-            excessMinutes: row.in_excess,
-            flights: row.in_movements
-        };
-        const taxiOut = {
-            baselineMinutes: row.out_baseline,
-            excessMinutes: row.out_excess,
-            flights: row.out_movements
-        };
+    for (const row of rows) {
+        const taxiIn = toTaxiDirection(
+            row.in_baseline,
+            row.in_excess,
+            row.in_movements
+        );
+        const taxiOut = toTaxiDirection(
+            row.out_baseline,
+            row.out_excess,
+            row.out_movements
+        );
         airports.set(row.faa_code, {
-            taxiIn: taxiIn.flights > 0 ? taxiIn : null,
-            taxiOut: taxiOut.flights > 0 ? taxiOut : null,
+            taxiIn,
+            taxiOut,
             averageExcessMinutes: row.excess
         });
     }
     return airports;
+}
+
+/** Returns null when the airport has no flights in this direction. */
+function toTaxiDirection(
+    baselineMinutes: number | null,
+    excessMinutes: number | null,
+    flights: number
+): TaxiDirection | null {
+    if (baselineMinutes === null || excessMinutes === null) {
+        return null;
+    }
+    return { baselineMinutes, excessMinutes, flights };
 }

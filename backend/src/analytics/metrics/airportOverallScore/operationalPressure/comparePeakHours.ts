@@ -2,9 +2,8 @@
 // with the other hours. It only explains when the pressure rises, and is not part of a
 // score, because the same flights are already counted in the yearly excess taxi time.
 
-import { listValue, type DuckDBConnection } from "@duckdb/node-api";
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { peakHoursSql } from "./peakHoursSql.js";
+import { findPeakHours } from "../../../../database/metrics/airportOverallScore/readCleanData/readCleanDataRepository.js";
 
 /** Excess taxi time in one group of hours. Null when a direction has no flights. */
 export interface TaxiHours {
@@ -28,18 +27,13 @@ export interface PeakHoursComparison {
 }
 
 /** Returns the busiest hours of every airport and their excess taxi time, by its FAA code. */
-export async function comparePeakHours(
-    connection: DuckDBConnection
-): Promise<Map<string, PeakHoursComparison>> {
+export async function comparePeakHours(): Promise<Map<string, PeakHoursComparison>> {
     const { months, baselinePercentile, peakHourCount } = businessConfig.operationalPressure;
 
-    const result = await connection.runAndReadAll(
-        peakHoursSql,
-        { months: listValue(months), baselinePercentile, peakHourCount }
-    );
+    const rows = await findPeakHours(months, baselinePercentile, peakHourCount);
 
     const airports = new Map<string, PeakHoursComparison>();
-    for (const row of result.getRowObjectsJson() as any[]) {
+    for (const row of rows) {
         airports.set(row.faa_code, {
             peakHours: row.peak_hours,
             peakHoursTaxi: {

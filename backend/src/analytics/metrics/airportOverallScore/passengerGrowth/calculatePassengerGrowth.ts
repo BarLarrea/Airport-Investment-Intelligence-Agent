@@ -6,11 +6,9 @@
 //    The scale is in `businessConfig`.
 // Growth counts people who flew. It does not show how many more wanted to fly.
 
-import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { getConnection } from "../../../../database/connection.js";
+import { findYearlyTotals } from "../../../../database/metrics/airportOverallScore/readCleanData/readCleanDataRepository.js";
 import { toPeriod, type Period } from "../../period.js";
-import { passengerGrowthSql } from "./passengerGrowthSql.js";
 
 /** The totals of the two years, and the change between them. */
 export interface YearlyChange {
@@ -36,27 +34,11 @@ export interface PassengerGrowth {
     airports: AirportGrowth[];
 }
 
-/** One row of the SQL query. */
-interface AirportTotals {
-    faaCode: string;
-    previousPassengers: number;
-    latestPassengers: number;
-    previousSeats: number;
-    latestSeats: number;
-    previousFlights: number;
-    latestFlights: number;
-}
-
 /** Returns all the airports with scheduled passenger flights, from the highest passenger growth to the lowest. */
 export async function calculatePassengerGrowth(): Promise<PassengerGrowth> {
     const { months, previousMonths } = businessConfig.passengerGrowth;
 
-    const connection = getConnection();
-    const result = await connection.runAndReadAll(passengerGrowthSql, {
-        months: listValue(months),
-        previousMonths: listValue(previousMonths)
-    });
-    const rows = result.getRowObjectsJson() as unknown as AirportTotals[];
+    const rows = await findYearlyTotals(months, previousMonths);
 
     const airports = rows.map((row) => {
         const passengers = compareYears(row.previousPassengers, row.latestPassengers);

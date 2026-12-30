@@ -3,7 +3,7 @@
 // for each direction.
 // The names that start with $ are filled from `businessConfig`.
 
-import { flightsSql, taxiMovementsSql } from "./flightsSql.js";
+import { flightsSql, taxiMovementsSql } from "../../../flightsSql.js";
 
 export const excessTaxiSql = `--sql
     WITH ${flightsSql}, ${taxiMovementsSql}

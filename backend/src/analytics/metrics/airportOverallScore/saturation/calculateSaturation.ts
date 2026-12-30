@@ -7,8 +7,8 @@
 // more people want to fly, or that the airport needs to expand.
 
 import { businessConfig } from "../../../../config/businessConfig.js";
-import { getConnection } from "../../../../database/connection.js";
-import { calculateRouteSaturation, type RouteSaturation } from "./calculateRouteSaturation.js";
+import type { RouteSaturation } from "../../../../database/metrics/airportOverallScore/readCleanData/readCleanDataRepository.js";
+import { calculateRouteSaturation } from "./calculateRouteSaturation.js";
 
 /** The saturation score of one airport, with the parts that explain it. All from 0 to 100. */
 export interface AirportSaturation {
@@ -24,8 +24,7 @@ export interface AirportSaturation {
 
 /** Returns all the airports with scheduled passenger flights, from the highest score to the lowest. */
 export async function calculateSaturation(): Promise<AirportSaturation[]> {
-    const connection = getConnection();
-    const routes = await calculateRouteSaturation(connection);
+    const routes = await calculateRouteSaturation();
     const routesByAirport = Map.groupBy(routes, (route) => route.originFaaCode);
 
     const airports: AirportSaturation[] = [];

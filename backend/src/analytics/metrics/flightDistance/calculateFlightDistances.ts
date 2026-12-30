@@ -2,11 +2,12 @@
 // `bts_route_traffic`. It does this for all the flights, and also for scheduled passenger
 // flights and for cargo flights, because at some airports they are very different.
 
-import { listValue } from "@duckdb/node-api";
 import { businessConfig } from "../../../config/businessConfig.js";
-import { getConnection } from "../../../database/connection.js";
+import {
+    findFlightsByDistance,
+    type ClassFlights
+} from "../../../database/metrics/flightDistance/flightDistanceRepository.js";
 import { toPeriod, type Period } from "../period.js";
-import { flightDistanceSql } from "./flightDistanceSql.js";
 
 /** A longer flight than mediumUpToMiles is long. */
 export interface DistanceLimits {
@@ -41,33 +42,29 @@ export interface FlightDistances {
     airports: AirportFlightDistances[];
 }
 
-/** One row of the SQL query. */
-interface ClassFlights {
-    faaCode: string;
-    serviceClass: string;
-    shortFlights: number;
-    mediumFlights: number;
-    longFlights: number;
-}
-
 /** Returns all the airports with departing flights, in the order of their codes. */
-export async function calculateFlightDistances(limits: DistanceLimits): Promise<FlightDistances> {
+export async function calculateFlightDistances(
+    limits: DistanceLimits
+): Promise<FlightDistances> {
     const { months } = businessConfig.flightDistance;
 
-    const connection = getConnection();
-    const result = await connection.runAndReadAll(flightDistanceSql, {
-        months: listValue(months),
-        shortUpToMiles: limits.shortUpToMiles,
-        mediumUpToMiles: limits.mediumUpToMiles
-    });
-    const rows = result.getRowObjectsJson() as unknown as ClassFlights[];
+    const { shortUpToMiles, mediumUpToMiles } = limits;
+    const rows = await findFlightsByDistance(
+        months,
+        shortUpToMiles,
+        mediumUpToMiles
+    );
     const rowsByAirport = Map.groupBy(rows, (row) => row.faaCode);
 
     const airports: AirportFlightDistances[] = [];
     for (const [faaCode, airportRows] of rowsByAirport) {
         // Class F is scheduled passenger flights. G and P are cargo flights.
-        const passengerRows = airportRows.filter((row) => row.serviceClass === "F");
-        const cargoRows = airportRows.filter((row) => ["G", "P"].includes(row.serviceClass));
+        const passengerRows = airportRows.filter(
+            (row) => row.serviceClass === "F"
+        );
+        const cargoRows = airportRows.filter((row) =>
+            ["G", "P"].includes(row.serviceClass)
+        );
         airports.push({
             faaCode,
             allFlights: calculateShares(airportRows),

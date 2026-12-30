@@ -7,7 +7,7 @@
 // final SELECT       the difference between the two groups, in minutes and in percent
 // The names that start with $ are filled from `businessConfig`.
 
-import { flightsSql, taxiMovementsSql } from "./flightsSql.js";
+import { flightsSql, taxiMovementsSql } from "../../../flightsSql.js";
 
 export const peakHoursSql = `--sql
     WITH ${flightsSql}, ${taxiMovementsSql},
