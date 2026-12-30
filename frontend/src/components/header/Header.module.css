@@ -3,24 +3,26 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    /* The same height with and without the button, so the page does not jump. */
     height: var(--header-height);
     padding: 0 var(--page-gutter);
     border-bottom: 1px solid var(--color-line);
+    background: var(--color-page);
 }
 
 .product {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
-    font-weight: var(--weight-strong);
+    gap: 0.65rem;
+    font-size: 1.0625rem;
+    font-weight: 620;
+    letter-spacing: -0.012em;
     line-height: 1.25;
 }
 
 .logo {
     flex: none;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.625rem;
+    height: 1.625rem;
 }
 
 /* On a narrow screen the button shows only its icon. Screen readers still read the text. */

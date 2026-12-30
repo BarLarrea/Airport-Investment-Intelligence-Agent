@@ -14,8 +14,13 @@
     --color-line: #e3e8ec;
     --color-line-strong: #aeb8c1;
 
+    /* The background of an answer. */
+    --color-answer: #e1e9f0;
+
     --color-link: #0b5a9d;
     --color-focus: #b07c00;
+    /* Lighter, because the box also has a shadow and a text cursor when the user writes in it. */
+    --color-input-focus: #d99a00;
     --color-error: #a52a1e;
     --color-error-tint: #fdf3f1;
 

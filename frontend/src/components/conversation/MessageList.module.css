@@ -1,8 +1,8 @@
 .list {
     display: flex;
     flex-direction: column;
-    gap: 1.5rem;
+    gap: 1.125rem;
     max-width: calc(var(--content-width) + 2 * var(--page-gutter));
     margin: 0 auto;
-    padding: 1.75rem var(--page-gutter) 2.5rem;
+    padding: 1.25rem var(--page-gutter) 1.5rem;
 }
