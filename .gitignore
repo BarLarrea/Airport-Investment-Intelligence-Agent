@@ -6,11 +6,3 @@ data/
 .env
 .env.*
 .DS_Store
-
-# Local context documents
-docs/PROJECT.md
-docs/EXTRACT.md
-docs/FDE Exam .pdf
-docs/AGENT-ARCHITECTURE.md
-CLAUDE.md
-docs/OPERATIONAL-PRESSURE.md
