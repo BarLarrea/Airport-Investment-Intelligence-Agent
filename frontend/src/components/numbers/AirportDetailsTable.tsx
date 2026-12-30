@@ -1,9 +1,10 @@
 // The detailed numbers of the airports in the question, side by side: one column for each airport.
 
-import type { AirportDetailsResult, AirportSize } from "../../api/usedTools";
+import type { AirportDetailsResult } from "../../api/usedTools";
 import { Table } from "../shared/Table";
 import { AirportLabel } from "./AirportLabel";
 import { describePercentile } from "./describePercentile";
+import { describeRankInGroup } from "./describeRankInGroup";
 import { formatChange, formatPercent, formatPlace } from "./formatValues";
 import { NumberCell } from "./NumberCell";
 import styles from "./numbers.module.css";
@@ -165,12 +166,4 @@ export function AirportDetailsTable({ result }: AirportDetailsTableProps) {
             </p>
         </>
     );
-}
-
-/** For example, "14 of 30 large airports". */
-function describeRankInGroup(size: AirportSize | undefined): string | undefined {
-    if (size === undefined || size.rankInGroup === null) {
-        return undefined;
-    }
-    return `${size.rankInGroup} of ${size.airportsInGroup} ${size.group} airports`;
 }

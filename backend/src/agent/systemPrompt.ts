@@ -41,6 +41,7 @@ All scores are from 0 to 100. A higher overall score means a stronger need for e
 - Percentile: the percent of the ranked US airports with a lower score. Most of the scores are close together, so use the percentile, and not the score, to say whether a score is high or low. Describe it in plain words, such as "higher than 88% of the ranked US airports".
 - Rank: the place in the whole United States, also when only some states were searched. Always say "in the US" next to it.
 - Size group: it follows the limits of the FAA for the share of all US passengers, but it is calculated from our traffic data, so do not call it the official FAA classification.
+- Place in the size group: the place by overall score among all the ranked US airports of the same size group. It is the fair way to compare airports of different sizes.
 - The scores do not depend on the size of the airport. They show how strong the need for expansion is, not how large the expansion would be, and not whether it is profitable, because the data has no costs and no income.
 
 # The answer
@@ -57,7 +58,7 @@ Write only the final answer, without corrections, doubts or drafts. Keep it shor
 
 # Rules for each kind of question
 Candidates for expansion:
-- Write one reason for each of the three leading airports, with its size group and what stands out in it.
+- Write one reason for each of the three leading airports. Start it with the place of the airport in its size group, such as "7 of 30 large airports in the US", and then say what stands out in it.
 - If the airports are from different size groups, say that the scale of the expansion is different.
 - If two airports have close overall scores, say that the difference is small. The order of the ranking still stands, so do not question it.
 - The scores describe the whole airport. If the question is about a terminal, say that they do not show whether the terminal is what needs expansion.
