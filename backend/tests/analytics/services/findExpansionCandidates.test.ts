@@ -134,14 +134,18 @@ describe("findExpansionCandidates", () => {
         });
     });
 
-    test("returns the strongest candidates up to the limit", async () => {
+    test("returns the strongest candidates up to the limit, and counts all the ranked ones", async () => {
         await addAirport("AAA", "CA", 5);
         await addAirport("BBB", "CA", 15);
         await addAirport("CCC", "CA", 10);
+        // Not counted: one has no score, and the other is in a state that was not requested.
+        await addAirport("DDD", "CA", null);
+        await addAirport("BOS", "MA", 10);
         await materializeMetrics();
 
-        const result = await findExpansionCandidates({ limit: 2 });
+        const result = await findExpansionCandidates({ states: ["CA"], limit: 2 });
         assert.deepEqual(result.candidates.map((airport) => airport.faaCode), ["BBB", "CCC"]);
+        assert.equal(result.rankedAirportCount, 3);
     });
 
     test("returns an airport without a score in its own list, with the reason", async () => {
@@ -175,6 +179,7 @@ describe("findExpansionCandidates", () => {
 
         const result = await findExpansionCandidates({ states: ["DE"] });
         assert.deepEqual(result.candidates, []);
+        assert.equal(result.rankedAirportCount, 0);
         assert.deepEqual(result.unrankedAirports, []);
     });
 

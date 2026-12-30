@@ -74,6 +74,7 @@ describe("answerQuestion", () => {
             searchedStates: ["MA"],
             period: { from: "2025-10", to: "2026-09" },
             candidates: [],
+            rankedAirportCount: 0,
             unrankedAirports: []
         };
         assert.equal(result.answer, "No airports were found.");

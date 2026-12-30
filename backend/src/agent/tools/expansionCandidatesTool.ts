@@ -58,6 +58,8 @@ export const expansionCandidatesTool = {
             "all from 0 to 100, the percentile of each score among all the ranked US airports, its rank in " +
             "the whole country, its departing passengers in the period, its size group (large, medium, " +
             "small or very small), and its place among the ranked airports in that group. " +
+            "rankedAirportCount is the number of ranked airports in the searched places. When it is larger " +
+            "than the number of candidates, the list holds only the strongest ones, so say how many of how many. " +
             "Airports without enough data are returned separately, with the reason. " +
             `Airports with fewer than ${minPassengers} departing passengers in the period are left out.`,
         input_schema: z.toJSONSchema(inputSchema) as Anthropic.Tool.InputSchema
