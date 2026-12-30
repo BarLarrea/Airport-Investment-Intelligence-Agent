@@ -106,4 +106,30 @@ describe("readMetricTables", () => {
     test("returns nothing for an empty list, and not all the airports", async () => {
         assert.deepEqual(await readAirportOverallScores([]), []);
     });
+
+    const readers = [
+        { tableName: "airport_saturation", readTable: readAirportSaturation },
+        { tableName: "airport_operational_pressure", readTable: readAirportOperationalPressure },
+        { tableName: "airport_passenger_growth", readTable: readAirportPassengerGrowth },
+        { tableName: "airport_overall_scores", readTable: readAirportOverallScores }
+    ];
+    for (const { tableName, readTable } of readers) {
+        test(`explains how to create ${tableName} when it is missing`, async () => {
+            await connection.run(`DROP TABLE ${tableName}`);
+
+            const expectedError = {
+                message: `The table ${tableName} is missing. To create it, run: npm run metrics`
+            };
+            await assert.rejects(readTable(), expectedError);
+            await assert.rejects(readTable(["BOS"]), expectedError);
+        });
+
+        test(`explains how to fill ${tableName} when it is empty`, async () => {
+            await connection.run(`DELETE FROM ${tableName}`);
+
+            await assert.rejects(readTable(), {
+                message: `The table ${tableName} is empty. To fill it, run: npm run metrics`
+            });
+        });
+    }
 });
