@@ -14,6 +14,7 @@
     "etl": "tsx src/etl/main.ts && npm run metrics",
     "etl:skip-download": "tsx src/etl/main.ts --skip-download && npm run metrics",
     "metrics": "tsx src/analytics/materialization/rebuildMetrics.ts",
+    "evaluate": "tsx --env-file-if-exists=.env evaluation/runEvaluation.ts",
     "test": "tsx --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
