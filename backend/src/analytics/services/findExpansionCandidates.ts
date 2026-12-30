@@ -53,8 +53,17 @@ export interface ExpansionCandidate extends Airport, AirportOverallScore {
     size: AirportSize;
 }
 
+/** The smallest share of all the departing passengers, in percent, in each group. Under the last one is "very small". */
+export interface SizeGroupLimits {
+    largeFrom: number;
+    mediumFrom: number;
+    smallFrom: number;
+}
+
 export interface ExpansionCandidates {
     period: Period;
+    /** Returned with the airports, so the explanation of the groups always matches the calculation. */
+    sizeGroupLimits: SizeGroupLimits;
     /** From the highest score to the lowest, up to the limit. */
     candidates: ExpansionCandidate[];
     /** All the ranked airports in the requested states, also the ones after the limit. */
@@ -114,6 +123,7 @@ export async function findExpansionCandidates(
 
     return roundNumbers({
         period,
+        sizeGroupLimits: businessConfig.airportSizeGroups,
         candidates: candidates.slice(0, limit),
         rankedAirportCount: candidates.length,
         unrankedAirports
