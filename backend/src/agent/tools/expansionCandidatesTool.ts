@@ -26,7 +26,10 @@ const inputSchema = z.strictObject({
     region: z
         .enum(regions)
         .optional()
-        .describe("Use this for a region, instead of listing its states."),
+        .describe(
+            `The only regions with a ready list of states: ${regions.join(", ")}. ` +
+                "For any other region, send its states."
+        ),
     limit: z
         .int()
         .min(1)
@@ -48,7 +51,9 @@ export const expansionCandidatesTool = {
         description:
             "Ranks US airports by how much they need expansion, from the strongest candidate. " +
             "Use it for questions about which airports to expand or renovate, in some states, " +
-            "in a region or in the whole country. Returns for each airport its overall score and " +
+            "in a region or in the whole country. The order follows only the overall score, so the list " +
+            "does not show which airport is the most congested or grew the most. " +
+            "Returns for each airport its overall score and " +
             "the three scores behind it (seat saturation, operational pressure, passenger growth), " +
             "all from 0 to 100, the percentile of each score among all the ranked US airports, its rank in " +
             "the whole country, its departing passengers in the period, its size group (large, medium, " +
