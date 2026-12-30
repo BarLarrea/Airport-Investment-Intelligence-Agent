@@ -1,7 +1,8 @@
 // Calculates the metrics of all the airports and saves them in four tables:
 // 1. Calculates the three scores and the overall score, with the functions in `metrics/`.
 // 2. Gives the results to the repository, which replaces the four tables together.
-// `npm run metrics` runs it, and the ETL commands run `npm run metrics` when they finish.
+// The server runs it on every start. `npm run metrics` also runs it, and the ETL commands run
+// `npm run metrics` when they finish.
 
 import { businessConfig } from "../../config/businessConfig.js";
 import { saveMetricTables } from "../../database/metrics/airportOverallScore/writeMetricTables/writeMetricTablesRepository.js";

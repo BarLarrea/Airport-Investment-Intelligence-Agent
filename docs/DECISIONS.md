@@ -341,3 +341,12 @@ Why: One place holds every access to the database. The three metrics that make u
 Rejected: A repository for each clean table, the first version, because each one mixed queries of different groups. All the metrics side by side in one folder, because it hides which of them are parts of the score.
 Limitation: A part of the calculation is inside the queries, such as the excess taxi time, because DuckDB does it over millions of rows. The unmet demand still uses two calculations of the overall score, the occupancy of the routes and the NAS delay, so that each formula has one version. The repositories of the saved tables use the result types of the metrics.
 Revisit if: A repository only passes calls on, or a new question does not fit the three groups.
+
+## D-035 · Calculate the metrics on every start of the server
+
+Date: 2026-12-30
+Decision: Every time the server starts, it calculates all the metrics from the clean tables and saves them in the four tables of D-033, before it accepts questions. The questions still only read the saved tables. `npm run metrics` stays, and the ETL commands still run it. This replaces the limitation in D-033 about tables that are out of date.
+Why: The model explains the weights that are in `businessConfig`, but the scores come from the saved tables. After a weight changed without `npm run metrics`, the agent explained new weights next to old scores, and nothing warned about it. Now the scores always match the settings, the formulas and the clean data. It adds about 3 seconds to the start.
+Rejected: Saving the settings in the database, comparing them on start, and then stopping the server, writing a warning or calculating again only after a change. It needs another table, and it does not notice a change in the code of a formula, or new data when the metrics failed after the ETL. Adding `npm run metrics` to the `npm run dev` command, because `tsx watch` starts the server again after every saved file without running the whole command.
+Limitation: In development, every saved code file starts the server again, so it also takes about 3 seconds longer. The server writes to the database file when it starts, so it cannot start while another program has the file open, such as a second server. A failure in the calculation stops the start.
+Revisit if: The calculation becomes much longer, or several servers must use the same database file. Then calculate again only after a change in the settings, the formulas or the data.
