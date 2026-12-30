@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
 import { materializeMetrics } from "../../../../src/analytics/materialization/materializeMetrics.js";
-import { calculateOverallScore } from "../../../../src/analytics/metrics/airportOverallScore/calculateOverallScore.js";
 import { calculateOperationalPressure } from "../../../../src/analytics/metrics/airportOverallScore/operationalPressure/calculateOperationalPressure.js";
 import { calculatePassengerGrowth } from "../../../../src/analytics/metrics/airportOverallScore/passengerGrowth/calculatePassengerGrowth.js";
 import { calculateSaturation } from "../../../../src/analytics/metrics/airportOverallScore/saturation/calculateSaturation.js";
@@ -12,6 +11,7 @@ import { readAirportOverallScores } from "../../../../src/database/metrics/airpo
 import { readAirportPassengerGrowth } from "../../../../src/database/metrics/airportOverallScore/readMetricTables/readAirportPassengerGrowth.js";
 import { readAirportSaturation } from "../../../../src/database/metrics/airportOverallScore/readMetricTables/readAirportSaturation.js";
 import { createEmptyTables } from "../../../createEmptyTables.js";
+import { calculateOverallScoreFromTables } from "../../../calculateOverallScoreFromTables.js";
 
 const period = { from: "2025-10", to: "2026-09" };
 const previousPeriod = { from: "2024-10", to: "2025-09" };
@@ -79,7 +79,7 @@ describe("readMetricTables", () => {
     });
 
     test("returns the same overall scores as the calculation, with missing scores last", async () => {
-        const { airports } = await calculateOverallScore();
+        const { airports } = await calculateOverallScoreFromTables();
         const expected = airports.map((airport) => ({ ...airport, period }));
         const saved = await readAirportOverallScores();
         assert.deepEqual(saved, expected);

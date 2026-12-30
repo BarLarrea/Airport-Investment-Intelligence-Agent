@@ -73,6 +73,7 @@ describe("answerQuestion", () => {
         const expectedResult = {
             searchedStates: ["MA"],
             period: { from: "2025-10", to: "2026-09" },
+            sizeGroupLimits: { largeFrom: 1, mediumFrom: 0.25, smallFrom: 0.05 },
             candidates: [],
             rankedAirportCount: 0,
             unrankedAirports: []

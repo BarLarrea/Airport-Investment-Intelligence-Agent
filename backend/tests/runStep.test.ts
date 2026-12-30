@@ -23,8 +23,8 @@ describe("runStep", () => {
             throw new TypeError("fetch failed", { cause: new Error("getaddrinfo ENOTFOUND") });
         };
         await assert.rejects(
-            runStep("Downloading the DOT fares", offlineStep),
-            /Downloading the DOT fares .*\nReason: Could not connect to the website: getaddrinfo ENOTFOUND/
+            runStep("Downloading the BTS airport list", offlineStep),
+            /Downloading the BTS airport list .*\nReason: Could not connect to the website: getaddrinfo ENOTFOUND/
         );
     });
 

@@ -85,8 +85,9 @@ export const mainConversations: EvaluationConversation[] = [
                 }
             ],
             expectedAnswer:
-                "There is no direct measure. The clearest sign is the delays, 11.21 minutes and 3.59 in " +
-                "the whole country. The runway closure explains only a part of them."
+                "There is no direct measure. Two signs are above the national average: the delays, 11.21 " +
+                "minutes and 3.59 in the whole country, and the nearly full flights, 11.42% and 6.6%. The " +
+                "delays were longer on the closure days, but the answer does not say that the closure caused them."
         }
     ],
     [
@@ -111,10 +112,10 @@ export const mainConversations: EvaluationConversation[] = [
                 }
             ],
             expectedAnswer:
-                "BGR. Its operational pressure is higher than 84% of the ranked airports. The clearest " +
-                "sign of unmet demand is the cancellations, 1.38% and 0.389% in the whole country. The " +
-                "nearly full flights are also above the average, and the delays are not. There is no " +
-                "closure in our list."
+                "BGR. Its operational pressure is higher than 84% of the ranked airports. Two signs of " +
+                "unmet demand are above the national average: the cancellations, 1.38% and 0.389% in the " +
+                "whole country, and the nearly full flights, 16.03% and 6.6%. The delays are not. There is " +
+                "no closure in our list."
         }
     ],
     [

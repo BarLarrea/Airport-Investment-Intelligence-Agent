@@ -38,9 +38,19 @@ export interface ExpansionCandidate extends Airport {
     size: AirportSize;
 }
 
+/** The smallest percent of all the US departing passengers in each group. Under the last one is "very small". */
+export interface SizeGroupLimits {
+    largeFrom: number;
+    mediumFrom: number;
+    smallFrom: number;
+}
+
 export interface ExpansionCandidates {
     period: Period;
+    sizeGroupLimits: SizeGroupLimits;
     candidates: ExpansionCandidate[];
+    /** All the ranked airports in the searched places, also the ones that are not in the list. */
+    rankedAirportCount: number;
     unrankedAirports: ExpansionCandidate[];
 }
 

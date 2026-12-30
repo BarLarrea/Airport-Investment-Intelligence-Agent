@@ -1,14 +1,14 @@
-// Calculates the overall score of every airport, for ranking them:
-// 1. Calculates the three scores: saturation, operational pressure and passenger growth.
-// 2. Combines them into one score. The weights are in `businessConfig`.
+// Calculates the overall score of every airport, for ranking them. It gets the results of the
+// three scores (saturation, operational pressure and passenger growth) and combines them into
+// one score. The weights are in `businessConfig`.
 // A high score shows a strong need compared with the size of the airport. It does not
 // include costs or income, so it does not prove that an investment is profitable.
 
 import { businessConfig } from "../../../config/businessConfig.js";
-import { calculateOperationalPressure } from "./operationalPressure/calculateOperationalPressure.js";
-import { calculatePassengerGrowth } from "./passengerGrowth/calculatePassengerGrowth.js";
+import type { OperationalPressure } from "./operationalPressure/calculateOperationalPressure.js";
+import type { PassengerGrowth } from "./passengerGrowth/calculatePassengerGrowth.js";
 import { toPeriod, type Period } from "../period.js";
-import { calculateSaturation } from "./saturation/calculateSaturation.js";
+import type { AirportSaturation } from "./saturation/calculateSaturation.js";
 
 /** The three scores, from 0 to 100, before the weights. Null when the data is missing. */
 export interface OverallScoreParts {
@@ -34,12 +34,12 @@ export interface OverallScores {
 }
 
 /** Returns all the airports with scheduled passenger flights, from the highest score to the lowest. */
-export async function calculateOverallScore(): Promise<OverallScores> {
+export function calculateOverallScore(
+    saturation: AirportSaturation[],
+    operationalPressure: OperationalPressure,
+    passengerGrowth: PassengerGrowth
+): OverallScores {
     const { months } = businessConfig.overallScore;
-
-    const saturation = await calculateSaturation();
-    const operationalPressure = await calculateOperationalPressure();
-    const passengerGrowth = await calculatePassengerGrowth();
 
     const pressureScores = new Map(
         operationalPressure.airports.map((airport) => [airport.faaCode, airport.score])

@@ -132,6 +132,7 @@ describe("findExpansionCandidates", () => {
             rankInGroup: null,
             airportsInGroup: 2
         });
+        assert.deepEqual(result.sizeGroupLimits, { largeFrom: 1, mediumFrom: 0.25, smallFrom: 0.05 });
     });
 
     test("returns the strongest candidates up to the limit, and counts all the ranked ones", async () => {

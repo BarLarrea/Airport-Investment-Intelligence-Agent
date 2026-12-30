@@ -20,7 +20,9 @@ export async function materializeMetrics(): Promise<void> {
         calculateOperationalPressure
     );
     const growth = await runStep("Calculating the passenger growth", calculatePassengerGrowth);
-    const overallScores = await runStep("Calculating the overall scores", calculateOverallScore);
+    const overallScores = await runStep("Calculating the overall scores", async () =>
+        calculateOverallScore(saturation, pressure, growth)
+    );
 
     const saturationPeriod = toPeriod(businessConfig.saturation.months);
     await runStep("Saving the metric tables", () =>

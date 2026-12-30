@@ -65,6 +65,20 @@
     white-space: nowrap;
 }
 
+/* "very small" becomes "Very small". */
+.sizeGroup::first-letter {
+    text-transform: uppercase;
+}
+
+/* Smaller gaps between the columns, so that a table with many of them fits the page. */
+.manyColumns table :is(th, td) {
+    padding-inline: 0.375rem;
+}
+
+.manyColumns td {
+    white-space: nowrap;
+}
+
 .missing {
     color: var(--color-ink-faint);
 }
