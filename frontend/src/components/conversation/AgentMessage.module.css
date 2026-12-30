@@ -64,7 +64,9 @@
     margin-top: 0.25rem;
 }
 
-/* The conclusion stands out when it is a paragraph of its own, after the first title. */
+/* The conclusion stands out. The model writes it after the first title, in the same paragraph or
+   in the next one. */
+.text > p:first-child:has(> strong:only-child),
 .text > p:first-child:has(> strong:only-child) + p:not(:has(> strong:only-child)) {
     font-size: 1.125rem;
     font-weight: 560;
