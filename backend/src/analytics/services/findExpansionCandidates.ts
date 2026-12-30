@@ -55,8 +55,10 @@ export interface ExpansionCandidate extends Airport, AirportOverallScore {
 
 export interface ExpansionCandidates {
     period: Period;
-    /** From the highest score to the lowest. */
+    /** From the highest score to the lowest, up to the limit. */
     candidates: ExpansionCandidate[];
+    /** All the ranked airports in the requested states, also the ones after the limit. */
+    rankedAirportCount: number;
     /** Airports without a score, so the answer can say that they were not ranked. */
     unrankedAirports: ExpansionCandidate[];
 }
@@ -113,6 +115,7 @@ export async function findExpansionCandidates(
     return roundNumbers({
         period,
         candidates: candidates.slice(0, limit),
+        rankedAirportCount: candidates.length,
         unrankedAirports
     });
 }

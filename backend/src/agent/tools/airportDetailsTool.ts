@@ -11,6 +11,7 @@ import {
 
 const { maxAirports } = businessConfig.airportDetails;
 const { minPassengers } = businessConfig.expansionCandidates;
+const { intensityStartsAt, saturatedMonthFrom } = businessConfig.saturation;
 
 // What the model may send. The same definition is shown to the model and checks its input.
 const inputSchema = z.strictObject({
@@ -29,10 +30,13 @@ export const airportDetailsTool = {
             "that the user named, or to explain one of them: how congested it is, how much it " +
             "grew, or how full its flights are. Returns for each airport: " +
             "operational pressure (the excess minutes are the average minutes that a flight loses " +
-            "while taxiing, NAS delay is the delay caused by air traffic, and the busiest hours in " +
-            "local time are compared with the other hours), " +
+            "while taxiing, compared with the fastest trips at the same airport. NAS delay is the delay " +
+            "caused by the aviation system: heavy traffic, air traffic control or weather that is not " +
+            "extreme. The busiest hours in local time are compared with the other hours), " +
             "passenger growth (the change in passengers, seats and flights from the previous " +
-            "year, in percent), saturation (occupancy is the percent of seats that were occupied), " +
+            "year, in percent), saturation (occupancy is the percent of seats that were occupied, " +
+            `intensity shows from 0 to 100 how far the months rose above ${intensityStartsAt}% occupancy, and ` +
+            `persistence is the percent of the months in which a route had at least ${saturatedMonthFrom}% occupancy), ` +
             "the score and percentile of each one, the overall score, the rank in the whole " +
             "United States, the size group and the departing passengers. " +
             `Airports with fewer than ${minPassengers} departing passengers are not ranked, so ` +

@@ -359,3 +359,22 @@ Why: A question that was answered left nothing in the log, an error did not say 
 Rejected: A logging library, OpenTelemetry, a dashboard, or saving the log in the database, because one server in a prototype does not need them. Returning the tokens and the times to the client, because only the developer needs them.
 Limitation: The log is lost when the terminal closes. The text of the question and of the answer is not written, to keep it private, so the log alone does not show what was asked. Requests that are rejected before the agent, such as an empty message, are not in the log.
 Revisit if: The server runs in production, or the use of tokens must be followed over time.
+
+## D-037 · Use Claude Opus 5.6 by default, after comparing it with Haiku 5.5
+
+Date: 2026-12-30
+Decision: The default model in `agent/claudeConfig.ts` is Claude Opus 5.6. `CLAUDE_MODEL` in the `.env` file still chooses another model, and Haiku 5.5 stays the cheap option for development. This replaces the choice of Haiku in D-023. The rest of D-023 stays.
+
+The comparison is done by `npm run evaluate`, in `backend/evaluation/`. It asks the real model the questions of the assignment, a follow-up, a question that needs several operations, a question in Hebrew and a question on another subject, each one twice. The code checks the chosen operation, its input and the numbers. A reader judges the explanation. The instructions were improved with Haiku only and then frozen. In the last run both models got the same instructions, and two questions that were not used before:
+
+| Measure | Haiku 5.5 | Opus 5.6 |
+| --- | --- | --- |
+| Correct operation and input | 20 of 20 | 20 of 20 |
+| Average time for an answer | 5.8 seconds | 5.4 seconds |
+| Cost of 100 questions, about | $0.2 | $6 |
+
+Opus also explained the results more reliably. Haiku made more serious mistakes, which are a wrong fact or a conclusion that the results do not support.
+Why: The answers support investment decisions, so a wrong explanation costs more than about 6 cents for a question. Both models choose the operations well and take about the same time. The difference is in the explanation: Haiku called two airports the highest in the same answer, and presented outside knowledge as if it came from the results.
+Rejected: Haiku as the default, because of these mistakes. Adding a rule to the instructions for every mistake, because the mistakes that were left differ from each other, and the instructions had already become a collection of patches once. A model that judges the answers automatically, because reading 40 answers is faster than building a judge and checking it.
+Limitation: 20 answers for each model are a small sample, so the comparison shows a direction and not an exact rate. The answers were read and judged by Claude Opus 5.6, which is one of the two models, so there is no count of the mistakes here. The check of the numbers finds a number that is not in the results, but not a real number that was given to the wrong airport. A serious mistake of Opus came from our operation: the list of candidates was cut to 10 airports, and the result did not say so. After the comparison we added `rankedAirportCount`, the number of all the ranked airports in the searched places. The models were not compared again after this change. The list still holds 10 airports by default, because all the 229 ranked airports would make the result about 17 times longer, and a longer list makes it easier for the model to give a number to the wrong airport.
+Revisit if: The instructions, the operations or the model change, or the cost becomes important because there are many questions. Then run the evaluation again.
