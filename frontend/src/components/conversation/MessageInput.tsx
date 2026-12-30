@@ -15,11 +15,20 @@ export function MessageInput({ isWaiting, onSend }: MessageInputProps) {
     const canSend = text.trim() !== "" && !isWaiting;
 
     // Makes the box as high as its text. The largest height is in the CSS file.
+    // The height also changes with the window, and when an answer opens the numbers and the
+    // conversation becomes narrower.
     useEffect(() => {
         const box = textBox.current!;
-        box.style.height = "auto";
-        box.style.height = `${box.scrollHeight}px`;
-    }, [text]);
+
+        function fitHeight() {
+            box.style.height = "auto";
+            box.style.height = `${box.scrollHeight}px`;
+        }
+
+        fitHeight();
+        window.addEventListener("resize", fitHeight);
+        return () => window.removeEventListener("resize", fitHeight);
+    }, [text, isWaiting]);
 
     // The user can write the next question as soon as the answer arrives. Not on a touch
     // screen, because there the keyboard would open and hide the answer.
