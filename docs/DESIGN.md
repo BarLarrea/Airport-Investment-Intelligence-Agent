@@ -6,9 +6,11 @@ The agent helps investment analysts explore potential airport expansion and mode
 
 It supports airport ranking and comparison, analysis of capacity utilization, operational congestion, passenger growth, flight distances, and indicators of unmet demand. Analysts can explore individual airports or broader geographic areas and ask follow-up questions.
 
-The agent combines deterministic analysis with AI-generated explanations, presenting the underlying metrics where relevant and communicating data limitations and uncertainty.
+The agent combines **deterministic analysis** with **AI-generated explanations**, presenting the underlying metrics where relevant and communicating data limitations and uncertainty.
 
-The scoring methodology is designed to support investment screening and prioritization, rather than determine project feasibility or financial profitability.
+> The scoring methodology is designed to support investment screening and prioritization, rather than determine project feasibility or financial profitability.
+
+---
 
 ## 2. Architecture
 
@@ -29,62 +31,45 @@ The backend server answers the questions, and has three layers:
 - **AI agent.** Receives the question and sends it to Claude, together with the chat history and the available tools. It then runs the tools that Claude asks for and sends back the results, in a loop, until Claude writes the final answer.
 - **Deterministic calculations.** Compute scores, rankings, and analytical metrics independently of the AI model, ensuring consistent and reproducible results for the same data and configuration.
 
-Airport scores are precomputed at server startup and stored in DuckDB. Question-specific metrics, such as flight distance distributions, are calculated on demand.
+Airport scores are **precomputed at server startup** and stored in DuckDB. Question-specific metrics, such as flight distance distributions, are calculated on demand.
 
-| Data source | Data provided | Acquisition method |
-|---|---|---|
-| FAA Aviation Facilities | Airport identifiers, names and geographic locations | Public REST API |
-| BTS T-100 Segment | Monthly route-level departures, seats, passengers and flight distances | Automated download |
-| BTS On-Time Performance | Flight delays, taxi times and cancellations | Automated download |
-| BTS Master Coordinate | Airport identifiers and coordinates for matching BTS and FAA records | Automated download |
-| FAA Airport Construction Impact Reports | Dates of runway closures | Manual extraction from published PDF reports |
+| Data source                             | Data provided                                                          | Acquisition method                           |
+| :-------------------------------------- | :--------------------------------------------------------------------- | :------------------------------------------- |
+| FAA Aviation Facilities                 | Airport identifiers, names and geographic locations                    | Public REST API                              |
+| BTS T-100 Segment                       | Monthly route-level departures, seats, passengers and flight distances | Automated download                           |
+| BTS On-Time Performance                 | Flight delays, taxi times and cancellations                            | Automated download                           |
+| BTS Master Coordinate                   | Airport identifiers and coordinates for matching BTS and FAA records   | Automated download                           |
+| FAA Airport Construction Impact Reports | Dates of runway closures                                               | Manual extraction from published PDF reports |
 
-The analysis covers October 2025 through September 2026. Year-over-year passenger growth is calculated against the preceding 12-month period.
+> The analysis covers **October 2025 through September 2026**. Year-over-year passenger growth is calculated against the preceding 12-month period.
+
+---
 
 ## 3. Scoring methodology
 
 Each airport gets three scores from 0 to 100. The overall score is their weighted average.
 
-<table>
-<tr>
-<td width="45%">
+![Saturation: 60%; Operational pressure: 25%; Passenger growth: 15%.](scoring-weights.svg)
 
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"pie1": "#2563eb", "pie2": "#c2570c", "pie3": "#0f9f8f", "pieOpacity": "1", "pieSectionTextColor": "#ffffff", "pieSectionTextSize": "26px", "pieLegendTextSize": "21px", "pieStrokeColor": "#ffffff", "pieOuterStrokeColor": "#ffffff"}}}%%
-pie
-    "Saturation" : 60
-    "Operational pressure" : 25
-    "Passenger growth" : 15
-```
-
-</td>
-<td>
-
-**Saturation:** how full are the flights?
-
-**Operational pressure:** how much time do aircraft lose at the airport?
-
-**Passenger growth:** are more people flying than a year ago?
-
-</td>
-</tr>
-</table>
+- **Saturation:** how full are the flights?
+- **Operational pressure:** how much time do aircraft lose at the airport?
+- **Passenger growth:** are more people flying than a year ago?
 
 ### Saturation
 
-| Part | Weight | |
-| --- | --- | --- |
-| **Occupancy:** seats that were occupied during the year | 70% | `██████████████` |
-| **Intensity:** how far the occupancy rose above 80% in each month | 25% | `█████` |
-| **Persistence:** share of the months with at least 85% occupancy | 5% | `█` |
+| Part                                                              | Weight |                  |
+| :---------------------------------------------------------------- | -----: | :--------------- |
+| **Occupancy:** seats that were occupied during the year           |    70% | `██████████████` |
+| **Intensity:** how far the occupancy rose above 80% in each month |    25% | `█████`          |
+| **Persistence:** share of the months with at least 85% occupancy  |     5% | `█`              |
 
 ### Operational pressure
 
-| Part | Weight | |
-| --- | --- | --- |
-| **Taxi-out:** extra taxi time before takeoff | 35% | `███████` |
-| **Taxi-in:** extra taxi time after landing | 35% | `███████` |
-| **Arrival delay:** delays caused by the aviation system | 30% | `██████` |
+| Part                                                    | Weight |           |
+| :------------------------------------------------------ | -----: | :-------- |
+| **Taxi-out:** extra taxi time before takeoff            |    35% | `███████` |
+| **Taxi-in:** extra taxi time after landing              |    35% | `███████` |
+| **Arrival delay:** delays caused by the aviation system |    30% | `██████`  |
 
 Taxi time is compared with the fastest trips at the same airport, so large airports are not penalized for longer distances.
 
@@ -92,32 +77,34 @@ Taxi time is compared with the fastest trips at the same airport, so large airpo
 
 The number of departing passengers is compared with the year before. No change gives 50 points, growth adds points, and a decline takes them away.
 
-| Change in passengers | Score | |
-| --- | --- | --- |
-| Growth of 25% or more | 100 | `████████████████████` |
-| Growth of 10% | 70 | `██████████████` |
-| No change | 50 | `██████████` |
-| Decline of 10% | 30 | `██████` |
-| Decline of 25% or more | 0 |  |
+| Change in passengers   | Score |                        |
+| :--------------------- | ----: | :--------------------- |
+| Growth of 25% or more  |   100 | `████████████████████` |
+| Growth of 10%          |    70 | `██████████████`       |
+| No change              |    50 | `██████████`           |
+| Decline of 10%         |    30 | `██████`               |
+| Decline of 25% or more |     0 |                        |
 
 ### Why these weights?
 
 The weights are a business judgment. We compared several sets of weights on the real data, but this does not replace a deeper business analysis. All the weights and limits are in one settings file, so analysts can change them as they learn more.
 
-**Example: Bangor and Boston**
+#### Example: Bangor and Boston
 
-| Airport | Saturation | Operational pressure | Passenger growth | Overall score | Departing passengers |
-| --- | --- | --- | --- | --- | --- |
-| Bangor (BGR) | 61.70 | 37.31 | 69.31 | **56.74** | 470,173 |
-| Boston (BOS) | 60.45 | 46.66 | 46.63 | **54.93** | 20,942,153 |
+| Airport      | Saturation | Operational pressure | Passenger growth | Overall score | Departing passengers |
+| :----------- | ---------: | -------------------: | ---------------: | ------------: | -------------------: |
+| Bangor (BGR) |      61.70 |                37.31 |            69.31 |     **56.74** |              470,173 |
+| Boston (BOS) |      60.45 |                46.66 |            46.63 |     **54.93** |           20,942,153 |
 
 Bangor ranks higher because it is growing, while Boston lost passengers. The score does not depend on the size of the airport, so the agent also shows its size group: Bangor is a very small airport and Boston is a large one. The need is similar, but the scale of the investment is very different.
 
-The ranking includes airports with at least 100,000 departing passengers a year, so that it compares airports with enough traffic. In total, 229 airports are ranked. An airport with missing data gets no overall score, and the agent gives the reason.
+The ranking includes airports with at least **100,000 departing passengers** a year, so that it compares airports with enough traffic. In total, **229 airports** are ranked. An airport with missing data gets no overall score, and the agent gives the reason.
+
+---
 
 ## 4. Where and how AI is used
 
-The model understands the question and explains the result. All the calculations are deterministic and are done by the code, not by the model.
+The model understands the question and explains the result. **All the calculations are deterministic and are done by the code, not by the model.**
 
 1. The model reads the question and the earlier messages, and chooses a tool.
 2. The code checks the input, runs the deterministic calculation and returns the numbers.
@@ -126,29 +113,35 @@ The model understands the question and explains the result. All the calculations
 
 The agent combines these tools to answer open questions about airports, states and regions across the United States:
 
-| Tool | What it returns |
-| --- | --- |
-| `findExpansionCandidates` | A ranking of airports in some states, a region or the whole country |
-| `findAirportDetails` | The numbers behind the scores of specific airports, for comparing them |
-| `findFlightDistances` | The share of short, medium and long flights |
-| `findUnmetDemand` | Signs of unmet demand, compared with the national average |
+| Tool                      | What it returns                                                        |
+| :------------------------ | :--------------------------------------------------------------------- |
+| `findExpansionCandidates` | A ranking of airports in some states, a region or the whole country    |
+| `findAirportDetails`      | The numbers behind the scores of specific airports, for comparing them |
+| `findFlightDistances`     | The share of short, medium and long flights                            |
+| `findUnmetDemand`         | Signs of unmet demand, compared with the national average              |
 
-**Safeguards**
+### Safeguards
 
 - **Controlled access.** The model has no direct access to the database. It can only use the tools.
 - **Validated requests.** An invalid request is returned to the model with an explanation, so it can correct it.
 - **Bounded work.** Each question has a time limit and a limit on the number of steps.
 - **Clear instructions.** The model is instructed to take every number from the tools, to state the limits of its answer, and to stay within its subject.
 
-**Choosing the model.** We compared Claude Opus 5.6 and Claude Haiku 5.5 on the same set of questions. Both chose the right tools, but Haiku's explanations were sometimes unclear or inaccurate. Opus is therefore the default, even though it requires more resources.
+### Choosing the model
+
+We compared Claude Opus 5.6 and Claude Haiku 5.5 on the same set of questions. Both chose the right tools, but Haiku's explanations were sometimes unclear or inaccurate. Opus is therefore the default, even though it requires more resources.
+
+---
 
 ## 5. Key tradeoffs
 
-| Decision | Benefit | Cost |
-| --- | --- | --- |
-| Prepare the data in advance | Fast answers that do not depend on external websites | The data is only as recent as the last pipeline run |
-| Deterministic calculations in code, not in the model | Consistent results that can be tested | The agent answers only what its tools cover |
-| Measure congestion only by operational pressure | A clear meaning: minutes lost at the airport | Crowding in terminals is not measured. It can only be inferred indirectly, as an assumption |
+| Decision                                             | Benefit                                              | Cost                                                                                        |
+| :--------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------ |
+| Prepare the data in advance                          | Fast answers that do not depend on external websites | The data is only as recent as the last pipeline run                                         |
+| Deterministic calculations in code, not in the model | Consistent results that can be tested                | The agent answers only what its tools cover                                                 |
+| Measure congestion only by operational pressure      | A clear meaning: minutes lost at the airport         | Crowding in terminals is not measured. It can only be inferred indirectly, as an assumption |
+
+---
 
 ## 6. Assumptions and limits
 

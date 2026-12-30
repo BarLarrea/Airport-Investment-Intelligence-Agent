@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="270" viewBox="0 0 640 270" role="img" aria-labelledby="chart-title">
+<title id="chart-title">Saturation 60%, Operational pressure 25%, Passenger growth 15%</title>
+<rect x="1" y="1" width="638" height="268" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<path d="M 145 135 L 145.0000 30.0000 A 105 105 0 1 1 83.2825 219.9468 Z" fill="#2563eb" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="209.91" y="156.09" dy=".35em" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">60%</text>
+<rect x="300" y="72" width="16" height="16" rx="3" fill="#2563eb"/>
+<text x="330" y="85" font-family="Arial, sans-serif" font-size="19" fill="#24292f">Saturation</text>
+<text x="605" y="85" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#24292f">60%</text>
+<path d="M 145 135 L 83.2825 219.9468 A 105 105 0 0 1 60.0532 73.2825 Z" fill="#c2570c" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="77.59" y="145.68" dy=".35em" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">25%</text>
+<rect x="300" y="124" width="16" height="16" rx="3" fill="#c2570c"/>
+<text x="330" y="137" font-family="Arial, sans-serif" font-size="19" fill="#24292f">Operational pressure</text>
+<text x="605" y="137" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#24292f">25%</text>
+<path d="M 145 135 L 60.0532 73.2825 A 105 105 0 0 1 145.0000 30.0000 Z" fill="#0f766e" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="114.02" y="74.19" dy=".35em" font-family="Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">15%</text>
+<rect x="300" y="176" width="16" height="16" rx="3" fill="#0f766e"/>
+<text x="330" y="189" font-family="Arial, sans-serif" font-size="19" fill="#24292f">Passenger growth</text>
+<text x="605" y="189" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="end" fill="#24292f">15%</text>
+</svg>
