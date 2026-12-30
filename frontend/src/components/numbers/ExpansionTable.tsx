@@ -50,9 +50,9 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
             </Table>
 
             <p className={styles.note}>
-                Scores are from 0 to 100. A higher score means a stronger need for expansion. The rank is
-                the place by overall score among all the ranked US airports, not only the ones in this
-                table.
+                Scores are from 0 to 100. A higher overall score means a stronger need for expansion. The
+                three scores behind it are only signs of that need. The rank is the place by overall score
+                among all the ranked US airports, not only the ones in this table.
             </p>
             {result.unrankedAirports.map((airport) => (
                 <p key={airport.faaCode} className={styles.note}>
