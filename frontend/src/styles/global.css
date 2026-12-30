@@ -11,6 +11,14 @@ body,
     height: 100%;
 }
 
+/* On a wide screen all the sizes follow the window, so the page also fills a large monitor.
+   A window of 1440 on 800 gets the usual size, 100%. */
+@media (min-width: 1200px) {
+    html {
+        font-size: clamp(87.5%, min(1.111vw, 2vh), 212.5%);
+    }
+}
+
 body {
     margin: 0;
     background: var(--color-page);
@@ -18,7 +26,8 @@ body {
     font-family: var(--font-body);
     font-size: var(--text-body);
     font-weight: var(--weight-text);
-    line-height: 1.6;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -37,8 +46,8 @@ button {
 }
 
 :focus-visible {
-    outline: 2px solid var(--color-link);
-    outline-offset: 2px;
+    outline: 0.125rem solid var(--color-focus);
+    outline-offset: 0.125rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
