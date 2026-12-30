@@ -8,6 +8,7 @@ import type { AgentRequest } from "../../src/agent/anthropicClient.js";
 import { getMessages, startConversation } from "../../src/agent/conversationStore.js";
 import { setConnection } from "../../src/database/connection.js";
 import { createEmptyTables } from "../createEmptyTables.js";
+import { saveMetricsOfSmallAirport } from "../saveMetricsOfSmallAirport.js";
 
 /** The parts of a reply that the agent reads. */
 interface FakeReply {
@@ -37,12 +38,13 @@ function toolRequest(id: string, input: unknown, name = "findExpansionCandidates
 }
 
 describe("answerQuestion", () => {
-    // The tables are empty, because these tests check the conversation and not the ranking.
+    // The tables hold one small airport, because these tests check the conversation and not the ranking.
     before(async () => {
         const database = await DuckDBInstance.create(":memory:");
         const connection = await database.connect();
         await createEmptyTables(connection);
         setConnection(connection);
+        await saveMetricsOfSmallAirport(connection);
     });
 
     test("returns an answer that needs no tool", async () => {

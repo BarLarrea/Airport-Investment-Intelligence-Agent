@@ -1,13 +1,10 @@
 // Prepares the list of candidates for expansion, in the whole country or in some states.
 // It takes the airports in the order of their overall score, adds the name, city and
 // state of each one, and keeps only the airports that were asked for.
-// The scores themselves are calculated in `metrics/`.
+// The scores themselves are read from the saved metrics, which `npm run metrics` calculates.
 
 import { businessConfig } from "../../config/businessConfig.js";
-import {
-    calculateOverallScore,
-    type AirportOverallScore
-} from "../metrics/airportOverallScore/calculateOverallScore.js";
+import type { AirportOverallScore } from "../metrics/airportOverallScore/calculateOverallScore.js";
 import type { Period } from "../metrics/period.js";
 import { calculatePercentile } from "../metrics/calculatePercentile.js";
 import {
@@ -18,6 +15,7 @@ import {
     findAirports,
     type Airport
 } from "../../database/airportRepository.js";
+import { readAirportOverallScores } from "../../database/metrics/airportOverallScore/readMetricTables/readAirportOverallScores.js";
 import { roundNumbers } from "./roundNumbers.js";
 
 export interface CandidateSearch {
@@ -69,7 +67,11 @@ export async function findExpansionCandidates(
     const { minPassengers, defaultLimit } = businessConfig.expansionCandidates;
     const { states, limit = defaultLimit } = search;
 
-    const { period, airports: scores } = await calculateOverallScore();
+    const savedScores = await readAirportOverallScores();
+    // All the rows have the same period, so the result holds it once and not in every airport.
+    const period = savedScores[0]!.period;
+    const scores = savedScores.map(({ period, ...airport }) => airport);
+
     const airports = await findAirports();
     const airportsByCode = new Map(
         airports.map((airport) => [airport.faaCode, airport])

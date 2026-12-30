@@ -5,14 +5,16 @@ import { runTool } from "../../../src/agent/tools/runTool.js";
 import type { UnmetDemandResult } from "../../../src/analytics/services/findUnmetDemand.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
+import { saveMetricsOfSmallAirport } from "../../saveMetricsOfSmallAirport.js";
 
 describe("unmetDemandTool", () => {
-    // The tables are empty, because these tests check only what the model may send.
+    // The tables hold one small airport, because these tests check only what the model may send.
     before(async () => {
         const database = await DuckDBInstance.create(":memory:");
         const connection = await database.connect();
         await createEmptyTables(connection);
         setConnection(connection);
+        await saveMetricsOfSmallAirport(connection);
     });
 
     test("searches the airports that the model sent", async () => {

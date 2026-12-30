@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, test } from "node:test";
 import { DuckDBInstance, type DuckDBConnection } from "@duckdb/node-api";
+import { materializeMetrics } from "../../../src/analytics/materialization/materializeMetrics.js";
 import { setConnection } from "../../../src/database/connection.js";
 import { findUnmetDemand } from "../../../src/analytics/services/findUnmetDemand.js";
 import { createEmptyTables } from "../../createEmptyTables.js";
@@ -55,6 +56,7 @@ describe("findUnmetDemand", () => {
         await addArrival("SFO", "2026-04-01", 10);
         await addArrival("SFO", "2026-04-30", 20);
         await addArrival("SFO", "2026-05-01", 6);
+        await materializeMetrics();
 
         const { airports, nationalAverages } = await findUnmetDemand(["SFO"]);
         assert.deepEqual(airports[0]?.nasDelayOnClosureDays, {
@@ -93,6 +95,7 @@ describe("findUnmetDemand", () => {
             `INSERT INTO bts_route_traffic
              VALUES (2026, 8, 'LAX', 'LAX', 'YYY', 'YYY', 'F', 1000, 200000, 100000, 500)`
         );
+        await materializeMetrics();
 
         const { airports } = await findUnmetDemand(["SFO", "LAX"]);
         // SFO is higher than one of the two ranked airports, and LAX is higher than none.
@@ -111,6 +114,7 @@ describe("findUnmetDemand", () => {
     test("returns a planned closure without a delay on its days", async () => {
         await addClosure("SFO", "2027-03-08", "2027-03-14", true);
         await addArrival("SFO", "2026-04-15", 10);
+        await materializeMetrics();
 
         const { airports } = await findUnmetDemand(["SFO"]);
         assert.equal(airports[0]?.runwayClosures[0]?.startDate, "2027-03-08");
@@ -124,6 +128,7 @@ describe("findUnmetDemand", () => {
     test("returns no closure for an airport that is not in the list", async () => {
         await addClosure("SFO", "2026-04-01", "2026-04-30");
         await addArrival("LAX", "2026-04-15", 10);
+        await materializeMetrics();
 
         const { airports } = await findUnmetDemand(["LAX"]);
         assert.deepEqual(airports[0]?.runwayClosures, []);
@@ -131,6 +136,8 @@ describe("findUnmetDemand", () => {
     });
 
     test("returns the passenger sign also when there are no on-time flights", async () => {
+        await materializeMetrics();
+
         const result = await findUnmetDemand(["SFO", "ZZZ"]);
 
         const [airport] = result.airports;
