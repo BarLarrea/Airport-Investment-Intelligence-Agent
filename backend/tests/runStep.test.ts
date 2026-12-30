@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { runStep } from "../../src/etl/runStep.js";
+import { runStep } from "../src/runStep.js";
 
 describe("runStep", () => {
     test("returns the result of the step", async () => {

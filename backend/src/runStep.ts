@@ -1,5 +1,6 @@
-// Runs the steps of the ETL one by one, so that the output always shows which step
-// is running, how long it took, and where the run stopped.
+// Runs the steps of a command one by one, so that the output always shows which step
+// is running, how long it took, and where the run stopped. Shared by the ETL and by the
+// calculation of the metrics.
 
 /** Prints the name of the step, runs it and returns its result. If it fails, the error names the step. */
 export async function runStep<T>(name: string, step: () => Promise<T>): Promise<T> {
@@ -33,6 +34,8 @@ export function describeError(err: unknown): string {
     return err.message;
 }
 
-function secondsSince(startTime: number): number {
-    return Math.round((Date.now() - startTime) / 1000);
+/** Two decimal digits, because some steps take less than a second. */
+function secondsSince(startTime: number): string {
+    const seconds = (Date.now() - startTime) / 1000;
+    return seconds.toFixed(2);
 }
