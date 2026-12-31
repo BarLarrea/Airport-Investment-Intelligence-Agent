@@ -6,6 +6,12 @@ The analysis covers October 2025 through September 2026, and passenger growth is
 
 The scoring method, the architecture, the tradeoffs and the limits are described in the [design document](docs/DESIGN.md).
 
+## Demo
+
+A one-minute tour of the app, with narration.
+
+https://github.com/user-attachments/assets/0d704440-c2e0-4eaf-a6ce-c0c4ebfc3f75
+
 ## Features
 
 - **Expansion candidates.** Ranks the airports of a state, a region or the whole country.
@@ -14,6 +20,8 @@ The scoring method, the architecture, the tradeoffs and the limits are described
 - **Unmet demand indicators.** Shows signs of unmet demand, such as cancellations, delays and nearly full flights. The demand is inferred from them, not measured directly.
 - **Follow-up questions.** Remembers the conversation, so a question can build on the previous one.
 - **Data-grounded answers.** Adds a table to each analysis, with numbers that come directly from the code and not from the model.
+
+![An answer about the long-haul flights out of Anchorage, next to a table of the exact numbers](docs/chat-answer.png)
 
 Example questions:
 
