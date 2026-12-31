@@ -46,7 +46,7 @@
     --header-height: 4rem;
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
     :root {
         --page-gutter: 2rem;
     }

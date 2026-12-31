@@ -132,10 +132,12 @@
     padding: 0 0.35rem;
 }
 
+/* The name of a place can be long, so it takes more lines and does not push the last columns out. */
 .manyColumns .detail {
+    min-width: 6.7rem;
     font-size: 0.8rem;
     letter-spacing: -0.01em;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .missing {

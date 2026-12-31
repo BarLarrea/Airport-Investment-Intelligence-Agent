@@ -13,7 +13,7 @@ body,
 
 /* On a wide screen all the sizes follow the window, so the page also fills a large monitor.
    A window of 1440 on 800 gets the usual size, 100%. */
-@media (min-width: 1200px) {
+@media (min-width: 1280px) {
     html {
         font-size: clamp(87.5%, min(1.111vw, 2vh), 212.5%);
     }

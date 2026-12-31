@@ -9,10 +9,14 @@ interface AirportLabelProps {
 }
 
 export function AirportLabel({ faaCode, description }: AirportLabelProps) {
+    // The invisible space lets a long name, such as Fayetteville/Springdale/Rogers, continue on
+    // the next line after a slash.
+    const breakableDescription = description.replaceAll("/", "/\u200B");
+
     return (
         <>
             <span className={styles.code}>{faaCode}</span>
-            <span className={styles.detail}>{description}</span>
+            <span className={styles.detail}>{breakableDescription}</span>
         </>
     );
 }
