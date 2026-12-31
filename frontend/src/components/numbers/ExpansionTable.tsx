@@ -29,9 +29,9 @@ export function ExpansionTable({ result }: ExpansionTableProps) {
                             <th className={styles.number}>Rank in size group</th>
                             <th className={styles.number}>Rank in the US</th>
                             <th className={styles.number}>Overall score</th>
-                            <th className={styles.number}>Saturation</th>
-                            <th className={styles.number}>Operational pressure</th>
-                            <th className={styles.number}>Passenger growth</th>
+                            <th className={styles.number}>Saturation score</th>
+                            <th className={styles.number}>Operational pressure score</th>
+                            <th className={styles.number}>Passenger growth score</th>
                             <th className={styles.number}>Departing passengers</th>
                         </tr>
                     </thead>

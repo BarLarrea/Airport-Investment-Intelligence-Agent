@@ -1,4 +1,4 @@
-// The message box at the bottom. Enter sends the question, and Shift with Enter adds a line.
+// The message box. Enter sends the question, and Shift with Enter adds a line.
 
 import { useEffect, useRef, useState, type KeyboardEvent, type SubmitEvent } from "react";
 import { Icon } from "../shared/Icon";
@@ -15,11 +15,20 @@ export function MessageInput({ isWaiting, onSend }: MessageInputProps) {
     const canSend = text.trim() !== "" && !isWaiting;
 
     // Makes the box as high as its text. The largest height is in the CSS file.
+    // It runs after every change of the page, because the box becomes narrower when the numbers
+    // open and wider when they close.
     useEffect(() => {
         const box = textBox.current!;
-        box.style.height = "auto";
-        box.style.height = `${box.scrollHeight}px`;
-    }, [text]);
+
+        function fitHeight() {
+            box.style.height = "auto";
+            box.style.height = `${box.scrollHeight}px`;
+        }
+
+        fitHeight();
+        window.addEventListener("resize", fitHeight);
+        return () => window.removeEventListener("resize", fitHeight);
+    });
 
     // The user can write the next question as soon as the answer arrives. Not on a touch
     // screen, because there the keyboard would open and hide the answer.
@@ -68,9 +77,6 @@ export function MessageInput({ isWaiting, onSend }: MessageInputProps) {
                     <Icon name="arrowUp" />
                 </button>
             </div>
-            <p className={styles.note}>
-                The scores show a need for expansion. They do not include costs or income.
-            </p>
         </form>
     );
 }

@@ -13,7 +13,7 @@ interface MessageListProps {
 }
 
 export function MessageList({ conversation }: MessageListProps) {
-    const { messages, isWaiting, error, retry, startOver } = conversation;
+    const { messages, isWaiting, error, openAnswer, openNumbers, retry, startOver } = conversation;
     const lastQuestion = useRef<HTMLDivElement>(null);
 
     // Shows the last question at the top, so a long answer is read from its beginning.
@@ -24,28 +24,31 @@ export function MessageList({ conversation }: MessageListProps) {
     const lastQuestionIndex = messages.findLastIndex((message) => message.author === "user");
 
     return (
-        <div className={styles.list} role="log" aria-live="polite">
-            {messages.map((message, index) => {
-                if (message.author === "agent") {
+        <div className={styles.scroll}>
+            <div className={styles.list} role="log" aria-live="polite">
+                {messages.map((message, index) => {
+                    if (message.author === "agent") {
+                        return (
+                            <AgentMessage
+                                key={index}
+                                answer={message}
+                                isOpen={message === openAnswer}
+                                onOpen={() => openNumbers(message)}
+                            />
+                        );
+                    }
+                    const isLast = index === lastQuestionIndex;
                     return (
-                        <AgentMessage
+                        <UserMessage
                             key={index}
                             text={message.text}
-                            usedTools={message.usedTools}
+                            ref={isLast ? lastQuestion : undefined}
                         />
                     );
-                }
-                const isLast = index === lastQuestionIndex;
-                return (
-                    <UserMessage
-                        key={index}
-                        text={message.text}
-                        ref={isLast ? lastQuestion : undefined}
-                    />
-                );
-            })}
-            {isWaiting && <WaitingNotice />}
-            {error !== null && <ErrorNotice error={error} onRetry={retry} onStartOver={startOver} />}
+                })}
+                {isWaiting && <WaitingNotice />}
+                {error !== null && <ErrorNotice error={error} onRetry={retry} onStartOver={startOver} />}
+            </div>
         </div>
     );
 }

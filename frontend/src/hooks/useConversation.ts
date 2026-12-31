@@ -1,18 +1,29 @@
-// Holds the conversation: the messages, the question that waits for an answer, and the last error.
+// Holds the conversation: the messages, the question that waits for an answer, the last error,
+// and the answer whose exact numbers are open.
 
 import { useRef, useState } from "react";
 import { ChatError, sendMessage } from "../api/sendMessage";
 import type { UsedTool } from "../api/usedTools";
 
-export type Message =
-    | { author: "user"; text: string }
-    | { author: "agent"; text: string; usedTools: UsedTool[] };
+export interface Answer {
+    author: "agent";
+    /** The question of the user. The page shows it above the exact numbers. */
+    question: string;
+    text: string;
+    usedTools: UsedTool[];
+}
+
+export type Message = { author: "user"; text: string } | Answer;
 
 export interface Conversation {
     messages: Message[];
     isWaiting: boolean;
     /** The last question was not answered. Null when there is no error. */
     error: ChatError | null;
+    /** The answer whose exact numbers are open. Null when no numbers are open. */
+    openAnswer: Answer | null;
+    openNumbers: (answer: Answer) => void;
+    closeNumbers: () => void;
     ask: (question: string) => void;
     /** Sends the last question again, after an error. */
     retry: () => void;
@@ -23,6 +34,7 @@ export function useConversation(): Conversation {
     const [messages, setMessages] = useState<Message[]>([]);
     const [isWaiting, setIsWaiting] = useState(false);
     const [error, setError] = useState<ChatError | null>(null);
+    const [openAnswer, setOpenAnswer] = useState<Answer | null>(null);
 
     // These do not change what is on the screen, so they are not part of the state.
     const conversationId = useRef<string | null>(null);
@@ -45,10 +57,17 @@ export function useConversation(): Conversation {
                 return;
             }
             conversationId.current = reply.conversationId;
-            setMessages((previous) => [
-                ...previous,
-                { author: "agent", text: reply.answer, usedTools: reply.usedTools }
-            ]);
+            const answer: Answer = {
+                author: "agent",
+                question,
+                text: reply.answer,
+                usedTools: reply.usedTools
+            };
+            setMessages((previous) => [...previous, answer]);
+            // After an answer without numbers, the last numbers stay open.
+            if (answer.usedTools.length > 0) {
+                setOpenAnswer(answer);
+            }
         } catch (err) {
             if (request.signal.aborted) {
                 return;
@@ -77,9 +96,20 @@ export function useConversation(): Conversation {
         currentRequest.current?.abort();
         conversationId.current = null;
         setMessages([]);
+        setOpenAnswer(null);
         setError(null);
         setIsWaiting(false);
     }
 
-    return { messages, isWaiting, error, ask, retry, startOver };
+    return {
+        messages,
+        isWaiting,
+        error,
+        openAnswer,
+        openNumbers: setOpenAnswer,
+        closeNumbers: () => setOpenAnswer(null),
+        ask,
+        retry,
+        startOver
+    };
 }

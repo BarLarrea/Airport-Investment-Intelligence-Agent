@@ -1,0 +1,11 @@
+/* Fills the chat under the header. The chat is drawn over it. */
+.map {
+    position: absolute;
+    z-index: -1;
+    top: var(--header-height);
+    left: 0;
+    width: 100%;
+    height: calc(100% - var(--header-height));
+    padding: 1.5rem 0;
+    pointer-events: none;
+}

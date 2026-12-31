@@ -1,17 +1,26 @@
 .message {
     align-self: flex-end;
-    max-width: 85%;
-    padding: 0.625rem 1rem;
-    border-radius: var(--radius-large);
-    background: var(--color-tint);
-    line-height: 1.5;
+    max-width: 86%;
+    padding: 0.6875rem 1rem;
+    /* The small corner points at the side of the user. */
+    border-radius: 0.625rem 0.625rem 0.125rem 0.625rem;
+    background: var(--color-ink);
+    color: var(--color-page);
     overflow-wrap: anywhere;
     white-space: pre-wrap;
     /* Space above the question when the page scrolls to it. */
-    scroll-margin-top: 1.5rem;
+    scroll-margin-top: 1.25rem;
+    /* It does not move, because the page scrolls to its place at the same time. */
+    animation: appear 0.4s;
 }
 
 /* A new question starts a new part of the conversation. */
 .message:not(:first-child) {
-    margin-top: 1rem;
+    margin-top: 0.5rem;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
 }

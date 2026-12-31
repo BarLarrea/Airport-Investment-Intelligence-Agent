@@ -1,0 +1,63 @@
+.panel {
+    padding: 0 var(--page-gutter) 1.5rem;
+    overflow-y: auto;
+    animation: open 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* The focus mark is drawn inside, because the panel touches the edges of the window. */
+.panel:focus-visible {
+    outline-offset: -0.125rem;
+}
+
+@keyframes open {
+    from {
+        transform: translateX(6rem);
+        opacity: 0;
+    }
+}
+
+/* The question stays in place while the numbers scroll. It has the height of the page header. */
+.header {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--header-height);
+    margin: 0 calc(-1 * var(--page-gutter)) 1.25rem;
+    padding: 0 var(--page-gutter);
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-page);
+    color: var(--color-ink-soft);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+}
+
+/* A long question is cut after two lines. The conversation shows all of it. */
+.question {
+    display: -webkit-box;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-small);
+    background: none;
+    color: var(--color-ink);
+    transition: border-color 120ms;
+}
+
+.close:hover {
+    border-color: var(--color-ink);
+}

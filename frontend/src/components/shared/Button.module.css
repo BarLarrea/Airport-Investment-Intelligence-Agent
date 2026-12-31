@@ -2,7 +2,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4375rem 0.75rem;
+    padding: 0.375rem 0.75rem;
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-small);
     background: var(--color-page);
@@ -10,9 +10,9 @@
     font-weight: var(--weight-medium);
     line-height: 1.25rem;
     white-space: nowrap;
-    transition: background-color 120ms;
+    transition: border-color 120ms;
 }
 
 .button:hover {
-    background: var(--color-tint);
+    border-color: var(--color-ink);
 }
