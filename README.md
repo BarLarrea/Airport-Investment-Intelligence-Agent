@@ -6,6 +6,12 @@ The analysis covers October 2025 through September 2026, and passenger growth is
 
 The scoring method, the architecture, the tradeoffs and the limits are described in the [design document](docs/DESIGN.md).
 
+## Demo
+
+A one-minute tour of the app, with narration.
+
+https://github.com/user-attachments/assets/0d704440-c2e0-4eaf-a6ce-c0c4ebfc3f75
+
 ## Features
 
 - **Expansion candidates.** Ranks the airports of a state, a region or the whole country.
