@@ -21,6 +21,8 @@ https://github.com/user-attachments/assets/0d704440-c2e0-4eaf-a6ce-c0c4ebfc3f75
 - **Follow-up questions.** Remembers the conversation, so a question can build on the previous one.
 - **Data-grounded answers.** Adds a table to each analysis, with numbers that come directly from the code and not from the model.
 
+![An answer about the long-haul flights out of Anchorage, next to a table of the exact numbers](docs/chat-answer.png)
+
 Example questions:
 
 - Which airports in New England are strong candidates for terminal expansion?
