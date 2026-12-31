@@ -17,7 +17,7 @@ export function App() {
     const conversation = useConversation();
     const isWide = useWideScreen();
     const hasStarted = conversation.messages.length > 0;
-    const { openAnswer } = conversation;
+    const { openAnswer, closeNumbers } = conversation;
 
     return (
         <div className={styles.page}>
@@ -39,7 +39,9 @@ export function App() {
                 </main>
             </div>
 
-            {isWide && openAnswer !== null && <NumbersPanel answer={openAnswer} />}
+            {isWide && openAnswer !== null && (
+                <NumbersPanel answer={openAnswer} onClose={closeNumbers} />
+            )}
         </div>
     );
 }

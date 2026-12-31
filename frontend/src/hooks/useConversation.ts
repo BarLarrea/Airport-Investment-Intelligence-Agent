@@ -20,9 +20,10 @@ export interface Conversation {
     isWaiting: boolean;
     /** The last question was not answered. Null when there is no error. */
     error: ChatError | null;
-    /** The answer whose exact numbers are open. Null until an answer comes with numbers. */
+    /** The answer whose exact numbers are open. Null when no numbers are open. */
     openAnswer: Answer | null;
     openNumbers: (answer: Answer) => void;
+    closeNumbers: () => void;
     ask: (question: string) => void;
     /** Sends the last question again, after an error. */
     retry: () => void;
@@ -106,6 +107,7 @@ export function useConversation(): Conversation {
         error,
         openAnswer,
         openNumbers: setOpenAnswer,
+        closeNumbers: () => setOpenAnswer(null),
         ask,
         retry,
         startOver
