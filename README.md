@@ -131,10 +131,10 @@ The `data` folder is created when you build the database.
 The backend prints a log of every question to the terminal, so each step of the agent can be followed. For example:
 
 ```text
-[3f2a91c0] Step 1: tool_use, 2.10 seconds, 5200 input tokens, 95 output tokens
-[3f2a91c0] Tool findAirportDetails {"airports":["LAX","SNA"]}: succeeded, 0.02 seconds
-[3f2a91c0] Step 2: end_turn, 3.40 seconds, 6100 input tokens, 480 output tokens
-[3f2a91c0] Answered in 5.52 seconds
+[c6ceb082] Step 1: tool_use, 1.63 seconds, 5619 input tokens, 61 output tokens
+[c6ceb082] Tool findAirportDetails {"airports":["LAX","SNA"]}: succeeded, 0.06 seconds
+[c6ceb082] Step 2: end_turn, 4.32 seconds, 7699 input tokens, 503 output tokens
+[c6ceb082] Answered in 6.01 seconds
 ```
 
 The log shows which tools Claude asked for and with what input, how long each step took, and how many tokens it used. If a tool input was wrong or a question failed, it also shows the reason. Each line starts with the first characters of the conversation ID.
